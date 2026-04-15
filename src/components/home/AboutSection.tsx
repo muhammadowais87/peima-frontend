@@ -8,9 +8,9 @@ export function AboutSection() {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section ref={ref} className="section-padding bg-background relative overflow-hidden">
+    <section ref={ref} className="!py-12 bg-background relative overflow-hidden">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           {/* Image Side */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -22,7 +22,7 @@ export function AboutSection() {
               <img
                 src="/peimapic.png"
                 alt="PEIMA Office"
-                className="w-full h-[500px] object-cover"
+                className="w-full h-[400px] object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/40 to-transparent" />
             </div>
@@ -56,7 +56,7 @@ export function AboutSection() {
               About PEIMA
             </span>
             <h2 className="section-title text-foreground mb-6">
-              Government of Punjab’s School Support Programs
+               PEIMA's School Support Programs
             </h2>
             <p className="text-muted-foreground mb-8 leading-relaxed">
               The Punjab Education Initiatives Management Authority (PEIMA) is a government body
@@ -94,20 +94,7 @@ export function AboutSection() {
               </div>
             </div>
 
-            {/* Key Points */}
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                "Quality Assurance Programs",
-                "Teacher Professional Development",
-                "Infrastructure Modernization",
-                "Digital Learning Integration",
-              ].map((point, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  <Check className="h-5 w-5 text-peima-green" />
-                  <span className="text-sm font-medium text-foreground">{point}</span>
-                </div>
-              ))}
-            </div>
+           
           </motion.div>
         </div>
       </div>

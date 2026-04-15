@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -10,60 +10,47 @@ import {
   Info,
   Briefcase,
   Layers,
-  GraduationCap,
+  Link2,
   Newspaper,
   Download,
   Phone,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import peimaLogo from "../../assets/peima-logo.png";
+import peimaLogo from "../../assets/peima logo.png";
 
 const navItems = [
   { name: "Home", path: "/", icon: Home },
   {
-    name: "About",
-    path: "/about",
-    icon: Info,
-    submenu: [
-      { name: "Introduction", path: "/about" },
-      { name: "Vision & Mission", path: "/about#vision" },
-      { name: "Objectives", path: "/about#objectives" },
-      { name: "Organogram", path: "/about#organogram" },
-    ],
-  },
-  {
     name: "Projects",
     path: "/projects",
-    icon: Briefcase,
-    submenu: [
-      { name: "PSSP", path: "/projects/pssp" },
-      { name: "EdTech", path: "/projects/edtech" },
-      { name: "Infrastructure", path: "/projects/infrastructure" },
-    ],
+    icon: Briefcase
   },
-  {
-    name: "Services",
-    path: "/services",
-    icon: Layers,
-    submenu: [
-      { name: "School Management", path: "/services#management" },
-      { name: "Teacher Training", path: "/services#training" },
-      { name: "Quality Assurance", path: "/services#quality" },
-    ],
-  },
-  { name: "Training", path: "/training", icon: GraduationCap },
+  { name: "Advertisement", path: "/services", icon: Layers },
   { name: "News", path: "/news", icon: Newspaper },
   { name: "Downloads", path: "/downloads", icon: Download },
   { name: "Contact", path: "/contact", icon: Phone },
+  {
+    name: "About",
+    path: "/about",
+    icon: Info
+  },
+  {
+    name: "Quick Links",
+    path: "/training",
+    icon: Link2
+  },
 ];
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [activeSubmenu, setActiveSubmenu] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [loading, setLoading] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -75,7 +62,87 @@ export function Header() {
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    // Scroll to top when location changes
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [location]);
+
+  const handleSearch = async (query) => {
+    if (!query.trim()) {
+      setSearchResults([]);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const normalizedQuery = query.toLowerCase().trim();
+
+      // Existing API does not expose /search endpoints; fetch lists and filter client-side.
+      // Use allSettled so one failed endpoint does not break the whole search experience.
+      const [newsResult, projectsResult, downloadsResult] = await Promise.allSettled([
+        fetch('http://localhost:5000/api/news'),
+        fetch('http://localhost:5000/api/projects'),
+        fetch('http://localhost:5000/api/downloads'),
+      ]);
+
+      const readJsonIfOk = async (result) => {
+        if (result.status !== 'fulfilled') return [];
+        const response = result.value;
+        if (!response.ok) return [];
+        try {
+          return await response.json();
+        } catch {
+          return [];
+        }
+      };
+
+      const newsDataRaw = await readJsonIfOk(newsResult);
+      const projectsDataRaw = await readJsonIfOk(projectsResult);
+      const downloadsDataRaw = await readJsonIfOk(downloadsResult);
+
+      const matchesQuery = (item) => {
+        const title = (item?.title || '').toLowerCase();
+        const description = (item?.description || '').toLowerCase();
+        const excerpt = (item?.excerpt || '').toLowerCase();
+        const category = (item?.category || '').toLowerCase();
+        return (
+          title.includes(normalizedQuery) ||
+          description.includes(normalizedQuery) ||
+          excerpt.includes(normalizedQuery) ||
+          category.includes(normalizedQuery)
+        );
+      };
+
+      const newsData = newsDataRaw.filter(matchesQuery);
+      const projectsData = projectsDataRaw.filter(matchesQuery);
+      const downloadsData = downloadsDataRaw.filter(matchesQuery);
+
+      const combinedResults = [
+        ...newsData.map(item => ({ ...item, type: 'news', path: `/news/${item._id}` })),
+        ...projectsData.map(item => ({ ...item, type: 'project', path: `/projects/${item._id}` })),
+        ...downloadsData.map(item => ({ ...item, type: 'download', path: '/downloads' }))
+      ];
+
+      setSearchResults(combinedResults.slice(0, 5)); // Limit to 5 results
+    } catch (error) {
+      console.error('Search error:', error);
+      setSearchResults([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSearchChange = (e) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    handleSearch(query);
+  };
+
+  const handleResultClick = (result) => {
+    navigate(result.path);
+    setSearchOpen(false);
+    setSearchQuery('');
+    setSearchResults([]);
+  };
 
   return (
     <>
@@ -85,9 +152,9 @@ export function Header() {
           }`}
       >
         <div className="w-full px-4 lg:px-8">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-3 ml-1">
+            <Link to="/" className="flex items-center gap-3">
               <img src={peimaLogo} alt="PEIMA Logo" className="h-16 w-auto object-contain rounded-full" />
               <div className="hidden sm:block">
                 <h1 className="text-3xl font-bold text-primary leading-tight">PEIMA</h1>
@@ -96,13 +163,11 @@ export function Header() {
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-2">
+            <nav className="hidden lg:flex items-center gap-2 ml-8">
               {navItems.map((item) => (
                 <div
                   key={item.name}
                   className="relative group"
-                  onMouseEnter={() => item.submenu && setActiveSubmenu(item.name)}
-                  onMouseLeave={() => setActiveSubmenu(null)}
                 >
                   <Link
                     to={item.path}
@@ -113,45 +178,21 @@ export function Header() {
                   >
                     <item.icon className="h-6 w-6" strokeWidth={1.5} />
                     <span className="text-base font-semibold">{item.name}</span>
-                    {item.submenu && <ChevronDown className="h-3 w-3 absolute -right-2 top-1/2 opacity-0 group-hover:opacity-100 transition-opacity" />}
                   </Link>
-
-                  {/* Submenu */}
-                  <AnimatePresence>
-                    {item.submenu && activeSubmenu === item.name && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 10 }}
-                        transition={{ duration: 0.2 }}
-                        className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-56 bg-card rounded-xl shadow-peima-lg border border-border overflow-hidden z-50"
-                      >
-                        {item.submenu.map((subItem) => (
-                          <Link
-                            key={subItem.name}
-                            to={subItem.path}
-                            className="block px-4 py-3 text-sm text-foreground hover:bg-secondary hover:text-primary transition-colors"
-                          >
-                            {subItem.name}
-                          </Link>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </div>
               ))}
             </nav>
 
             {/* Right Actions */}
             <div className="flex items-center gap-3">
-              <Button
+              {/* <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setSearchOpen(!searchOpen)}
                 className="rounded-full"
               >
                 <Search className="h-5 w-5" />
-              </Button>
+              </Button> */}
 
               <Link to="/admin">
                 <Button className="hidden sm:flex bg-gradient-to-r from-peima-gold to-peima-gold-dark text-primary font-semibold hover:shadow-peima-gold transition-all">
@@ -184,9 +225,59 @@ export function Header() {
                   <div className="relative max-w-xl mx-auto">
                     <Input
                       placeholder="Search for projects, news, downloads..."
+                      value={searchQuery}
+                      onChange={handleSearchChange}
                       className="pl-12 pr-4 py-6 rounded-full border-2 border-secondary focus:border-peima-gold input-focus"
                     />
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    
+                    {/* Search Results */}
+                    {searchResults.length > 0 && (
+                      <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-border z-50 max-h-96 overflow-y-auto">
+                        {searchResults.map((result, index) => (
+                          <div
+                            key={`${result.type}-${result._id}-${index}`}
+                            onClick={() => handleResultClick(result)}
+                            className="p-4 hover:bg-secondary cursor-pointer border-b border-border last:border-b-0"
+                          >
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <h4 className="font-medium text-foreground mb-1">{result.title}</h4>
+                                <p className="text-sm text-muted-foreground line-clamp-2">{result.excerpt || result.description}</p>
+                                <div className="flex items-center gap-2 mt-2">
+                                  <span className="text-xs px-2 py-1 bg-primary/10 text-primary rounded-full capitalize">
+                                    {result.type}
+                                  </span>
+                                  {result.category && (
+                                    <span className="text-xs text-muted-foreground">
+                                      {result.category}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    
+                    {/* No Results */}
+                    {searchQuery && !loading && searchResults.length === 0 && (
+                      <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-border z-50">
+                        <div className="p-4 text-center text-muted-foreground">
+                          No results found for "{searchQuery}"
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Loading */}
+                    {loading && (
+                      <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border border-border z-50">
+                        <div className="p-4 text-center text-muted-foreground">
+                          Searching...
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </motion.div>
@@ -205,32 +296,18 @@ export function Header() {
             >
               <nav className="container mx-auto px-4 py-4 space-y-2">
                 {navItems.map((item) => (
-                  <div key={item.name}>
-                    <Link
-                      to={item.path}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${location.pathname === item.path
-                        ? "bg-secondary text-primary"
-                        : "text-foreground hover:bg-secondary/50"
-                        }`}
-                    >
-                      <item.icon className="h-5 w-5" />
-                      {item.name}
-                    </Link>
-                    {item.submenu && (
-                      <div className="ml-4 mt-1 space-y-1">
-                        {item.submenu.map((subItem) => (
-                          <Link
-                            key={subItem.name}
-                            to={subItem.path}
-                            className="block px-4 py-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-                          >
-                            {subItem.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                <Link
+                  key={item.name}
+                  to={item.path}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${location.pathname === item.path
+                    ? "bg-secondary text-primary"
+                    : "text-foreground hover:bg-secondary/50"
+                    }`}
+                >
+                  <item.icon className="h-5 w-5" />
+                  {item.name}
+                </Link>
+              ))}
                 <Link to="/admin">
                   <Button className="w-full mt-4 bg-gradient-to-r from-peima-gold to-peima-gold-dark text-primary font-semibold">
                     Admin Portal

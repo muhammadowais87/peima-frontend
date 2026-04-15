@@ -1,56 +1,218 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useState, useEffect, ChangeEvent } from "react";
+import { Link, useLocation, Routes, Route, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, FileText, MessageSquare, BarChart3, Settings,
-  Menu, X, Bell, Search, ChevronDown, Home, File, MapPin, LogOut,
+  Menu, X, Bell, Search, ChevronDown, Home, Info, Folder, Newspaper, Download, Mail, BookOpen, Image as ImageIcon, LogOut, PanelBottom,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell,
 } from "recharts";
+import SchoolInfo from "./SchoolInfo";
+import Projects from "./Projects";
+import News from "./News";
+import Downloads from "./Downloads";
+import Contacts from "./Contacts";
+import Training from "./Training.tsx";
+import AddImages from "./AddImages";
+import SettingsPage from "./Settings";
+import FooterSettings from "./FooterSettings";
+import Advertisement from "./Advertisement";
+import peimaLogo from "../../assets/peima logo.png";
 
 const sidebarItems = [
   { name: "Dashboard", icon: Home, path: "/admin" },
-  { name: "Users", icon: Users, path: "/admin/users" },
-  { name: "Content", icon: FileText, path: "/admin/content" },
-  { name: "Messages", icon: MessageSquare, path: "/admin/messages" },
-  { name: "Reports", icon: BarChart3, path: "/admin/reports" },
-  { name: "Settings", icon: Settings, path: "/admin/settings" },
+  { name: "School Information", icon: Info, path: "/admin/school-info" },
+  { name: "Add Images", icon: ImageIcon, path: "/admin/add-images" },
+  { name: "Add Projects", icon: Folder, path: "/admin/projects" },
+  { name: "Add News", icon: Newspaper, path: "/admin/news" },
+  { name: "Add Downloads", icon: Download, path: "/admin/downloads" },
+  { name: "Quick Links", icon: BookOpen, path: "/admin/training" },
+  { name: "Advertisement", icon: FileText, path: "/admin/advertisement" },
+  { name: "Contacts", icon: Mail, path: "/admin/contacts" },
+  { name: "Legal Pages", icon: PanelBottom, path: "/admin/footer" },
+  { name: "Setting", icon: Settings, path: "/admin/setting" },
 ];
 
-const statsCards = [
-  { title: "Total Schools", value: "1,247", change: "+12%", color: "bg-gradient-to-r from-peima-gold to-peima-gold-dark" },
-  { title: "Students", value: "567,892", change: "+8.5%", color: "bg-gradient-to-r from-blue-500 to-blue-600" },
-  { title: "Teachers", value: "18,543", change: "+5.2%", color: "bg-gradient-to-r from-green-500 to-green-600" },
-  { title: "Satisfaction", value: "95%", change: "+2.1%", color: "bg-gradient-to-r from-pink-500 to-pink-600" },
-];
-
-const barData = [
-  { month: "Jan", value: 30 }, { month: "Feb", value: 28 }, { month: "Mar", value: 35 },
-  { month: "Apr", value: 32 }, { month: "May", value: 40 }, { month: "Jun", value: 45 },
-  { month: "Jul", value: 38 }, { month: "Aug", value: 42 }, { month: "Sep", value: 48 },
-];
-
-const areaData = [
-  { name: "Week 1", value: 400 }, { name: "Week 2", value: 300 }, { name: "Week 3", value: 500 },
-  { name: "Week 4", value: 450 }, { name: "Week 5", value: 600 },
-];
-
-const pieData = [
-  { name: "Completed", value: 45, color: "#1e3a5f" },
-  { name: "In Progress", value: 30, color: "#f5a623" },
-  { name: "Pending", value: 25, color: "#e5e7eb" },
-];
 
 export default function AdminDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [logoutDropdownOpen, setLogoutDropdownOpen] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [loginForm, setLoginForm] = useState({ email: 'peima@gmail.com', password: '' });
+  const [loginError, setLoginError] = useState('');
   const location = useLocation();
+  const navigate = useNavigate();
+  const [statsCards, setStatsCards] = useState([
+    { title: "Total Schools", value: "0", change: "+12%", color: "bg-gradient-to-r from-peima-gold to-peima-gold-dark" },
+    { title: "Students", value: "0", change: "+8.5%", color: "bg-gradient-to-r from-blue-500 to-blue-600" },
+    { title: "Teachers", value: "0", change: "+5.2%", color: "bg-gradient-to-r from-green-500 to-green-600" },
+    { title: "Districts", value: "0", change: "+2.1%", color: "bg-gradient-to-r from-pink-500 to-pink-600" }
+  ]);
+
+  useEffect(() => {
+    const token = localStorage.getItem('adminToken');
+    if (!token) {
+      setAuthLoading(false);
+      return;
+    }
+
+    const verifyToken = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/admin/me', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (response.ok) {
+          setIsAuthenticated(true);
+        } else {
+          localStorage.removeItem('adminToken');
+          setIsAuthenticated(false);
+        }
+      } catch (error) {
+        console.error('Auth verify failed:', error);
+        localStorage.removeItem('adminToken');
+        setIsAuthenticated(false);
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+
+    verifyToken();
+  }, []);
+
+  useEffect(() => {
+    fetchSchoolStats();
+
+    const handleUpdate = () => {
+      fetchSchoolStats();
+    };
+
+    window.addEventListener('schoolInfoUpdated', handleUpdate);
+    return () => window.removeEventListener('schoolInfoUpdated', handleUpdate);
+  }, []);
+
+  const fetchSchoolStats = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/school-info');
+      const data = await response.json();
+      
+      setStatsCards([
+        { title: "Total Schools", value: data.totalSchools?.toLocaleString() || "0", change: "+12%", color: "bg-gradient-to-r from-peima-gold to-peima-gold-dark" },
+        { title: "Students", value: data.students?.toLocaleString() || "0", change: "+8.5%", color: "bg-gradient-to-r from-blue-500 to-blue-600" },
+        { title: "Teachers", value: data.teachers?.toLocaleString() || "0", change: "+5.2%", color: "bg-gradient-to-r from-green-500 to-green-600" },
+        { title: "Districts", value: data.districts?.toLocaleString() || "0", change: "+2.1%", color: "bg-gradient-to-r from-pink-500 to-pink-600" },
+      ]);
+    } catch (error) {
+      console.error('Error fetching school stats:', error);
+    }
+  };
+
+  const handleLoginInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setLoginForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+
+    try {
+      const response = await fetch('http://localhost:5000/api/admin/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(loginForm),
+      });
+
+      if (!response.ok) {
+        setLoginError('Invalid admin email or password.');
+        return;
+      }
+
+      const data = await response.json();
+      localStorage.setItem('adminToken', data.token);
+      setIsAuthenticated(true);
+      setAuthLoading(false);
+    } catch (error) {
+      console.error('Login error:', error);
+      setLoginError('Unable to login. Please try again.');
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminToken');
+    setIsAuthenticated(false);
+    navigate('/');
+  };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-secondary/30 flex items-center justify-center">
+        <div className="rounded-xl bg-white p-8 shadow-lg text-center">
+          <p className="text-lg font-medium">Checking admin authentication...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-secondary/30 flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
+          <h1 className="text-2xl font-bold text-foreground mb-3">Admin Login</h1>
+          <p className="text-muted-foreground mb-6">Enter your admin email and password to access the portal.</p>
+          {loginError && (
+            <div className="mb-4 rounded-xl bg-red-100 px-4 py-3 text-red-700">
+              {loginError}
+            </div>
+          )}
+          <form onSubmit={handleLogin} className="space-y-5">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+              <input
+                type="email"
+                name="email"
+                value={loginForm.email}
+                onChange={handleLoginInputChange}
+                className="w-full rounded-2xl border border-border px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                placeholder="peima@gmail.com"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+              <input
+                type="password"
+                name="password"
+                value={loginForm.password}
+                onChange={handleLoginInputChange}
+                className="w-full rounded-2xl border border-border px-4 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                placeholder="Enter password"
+                required
+              />
+            </div>
+            <Button type="submit" className="w-full bg-primary text-white">
+              Sign In
+            </Button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-secondary/30 flex">
       {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-primary text-primary-foreground transform transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0 lg:w-20"}`}>
+      <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-primary text-primary-foreground transform transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0 lg:w-20"} flex-shrink-0`}>
         <div className="p-6 border-b border-white/10">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-peima-gold rounded-full flex items-center justify-center">
@@ -64,19 +226,15 @@ export default function AdminDashboard() {
             <Link
               key={item.name}
               to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${location.pathname === item.path ? "bg-peima-gold text-primary" : "hover:bg-white/10"}`}
+              className={`flex items-center px-4 py-3 hover:bg-white/20 transition-colors ${
+                location.pathname === item.path ? 'bg-white/20' : ''
+              }`}
             >
               <item.icon className="h-5 w-5" />
               {sidebarOpen && <span>{item.name}</span>}
             </Link>
           ))}
         </nav>
-        <div className="absolute bottom-4 left-4 right-4">
-          <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/10 transition-colors">
-            <LogOut className="h-5 w-5" />
-            {sidebarOpen && <span>Exit to Website</span>}
-          </Link>
-        </div>
       </aside>
 
       {/* Main Content */}
@@ -87,92 +245,70 @@ export default function AdminDashboard() {
             <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(!sidebarOpen)}>
               <Menu className="h-5 w-5" />
             </Button>
-            <div className="relative hidden md:block">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search..." className="pl-10 w-64 bg-secondary border-0" />
-            </div>
+            
           </div>
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-destructive rounded-full text-[10px] text-white flex items-center justify-center">3</span>
-            </Button>
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold">A</div>
-              <span className="hidden md:block font-medium">Admin User</span>
+            <div className="relative">
+              <button 
+                className="flex items-center gap-2 focus:outline-none"
+                onClick={() => setLogoutDropdownOpen(!logoutDropdownOpen)}
+              >
+                <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors p-1">
+                  <img src={peimaLogo} alt="PEIMA Logo" className="w-full h-full object-contain" />
+                </div>
+                <span className="hidden md:block font-medium">PEIMA Admin</span>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </button>
+              {logoutDropdownOpen && (
+                <div className="absolute right-0 top-full mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-50">
+                  <button
+                    className="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors"
+                    onClick={handleLogout}
+                  >
+                    <LogOut size={16} /> Logout
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
 
         {/* Dashboard Content */}
         <main className="flex-1 p-6 overflow-auto">
-          <h1 className="text-2xl font-bold text-foreground mb-6">Dashboard Overview</h1>
-          
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            {statsCards.map((stat, i) => (
-              <div key={i} className={`${stat.color} rounded-2xl p-6 text-white`}>
-                <p className="text-white/80 text-sm mb-2">{stat.title}</p>
-                <div className="flex items-end justify-between">
-                  <span className="text-3xl font-bold">{stat.value}</span>
-                  <span className="text-sm bg-white/20 px-2 py-1 rounded-full">{stat.change}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-            <div className="lg:col-span-2 bg-card rounded-2xl p-6 shadow-peima-sm">
-              <h3 className="font-bold text-foreground mb-4">Monthly Performance</h3>
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={barData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="month" stroke="#6b7280" />
-                  <YAxis stroke="#6b7280" />
-                  <Tooltip />
-                  <Bar dataKey="value" fill="#1e3a5f" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="bg-card rounded-2xl p-6 shadow-peima-sm">
-              <h3 className="font-bold text-foreground mb-4">Task Status</h3>
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} dataKey="value">
-                    {pieData.map((entry, index) => (
-                      <Cell key={index} fill={entry.color} />
-                    ))}
-                  </Pie>
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="space-y-2 mt-4">
-                {pieData.map((item, i) => (
-                  <div key={i} className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                      <span className="text-muted-foreground">{item.name}</span>
+          <Routes>
+            <Route path="/" element={
+              <>
+                <h1 className="text-2xl font-bold text-foreground mb-6">Dashboard Overview</h1>
+                
+                {/* Stats Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-8">
+                  {statsCards.map((stat, i) => (
+                    <div key={i} className={`${stat.color} rounded-2xl p-6 text-white`}>
+                      <p className="text-white/80 text-sm mb-2">{stat.title}</p>
+                      <div className="flex items-end justify-between">
+                        <span className="text-3xl font-bold">{stat.value}</span>
+                        <span className="text-sm bg-white/20 px-2 py-1 rounded-full">{stat.change}</span>
+                      </div>
                     </div>
-                    <span className="font-medium">{item.value}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+                  ))}
+                </div>
 
-          {/* Area Chart */}
-          <div className="bg-card rounded-2xl p-6 shadow-peima-sm">
-            <h3 className="font-bold text-foreground mb-4">Weekly Trends</h3>
-            <ResponsiveContainer width="100%" height={200}>
-              <AreaChart data={areaData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                <XAxis dataKey="name" stroke="#6b7280" />
-                <YAxis stroke="#6b7280" />
-                <Tooltip />
-                <Area type="monotone" dataKey="value" stroke="#f5a623" fill="#f5a623" fillOpacity={0.3} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+               
+
+               
+              </>
+            } />
+            <Route path="/school-info" element={<SchoolInfo />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/news" element={<News />} />
+            <Route path="/downloads" element={<Downloads />} />
+            <Route path="/contacts" element={<Contacts />} />
+            <Route path="/footer" element={<FooterSettings />} />
+            <Route path="/training" element={<Training />} />
+            <Route path="/advertisement" element={<Advertisement />} />
+            <Route path="/add-images" element={<AddImages />} />
+            <Route path="/setting" element={<SettingsPage />} />
+          </Routes>
         </main>
       </div>
     </div>

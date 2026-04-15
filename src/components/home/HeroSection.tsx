@@ -19,12 +19,42 @@ const heroImages = [
 
 export function HeroSection() {
   const [currentImage, setCurrentImage] = useState(0);
+  const [stats, setStats] = useState([
+    { value: "4276", label: "Schools Managed" },
+    { value: "590820", label: "Students Enrolled" },
+    { value: "21095", label: "Teachers Trained" },
+    { value: "41", label: "Districts Covered" },
+  ]);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % heroImages.length);
     }, 5000);
     return () => clearInterval(timer);
+  }, []);
+
+  const fetchHeroStats = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/school-info');
+      if (!res.ok) throw new Error('Failed to fetch school info');
+      const data = await res.json();
+      setStats([
+        { value: `${Number(data.totalSchools ?? 4276).toLocaleString()}`, label: 'Schools Managed' },
+        { value: `${Number(data.students ?? 590820).toLocaleString()}+`, label: 'Students Enrolled' },
+        { value: `${Number(data.teachers ?? 21095).toLocaleString()}+`, label: 'Teachers Trained' },
+        { value: `${Number(data.districts ?? 41).toLocaleString()}`, label: 'Districts Covered' },
+      ]);
+    } catch (err) {
+      console.error('Hero stats fetch error:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchHeroStats();
+
+    const onUpdate = () => fetchHeroStats();
+    window.addEventListener('schoolInfoUpdated', onUpdate);
+    return () => window.removeEventListener('schoolInfoUpdated', onUpdate);
   }, []);
 
   const nextSlide = () => {
@@ -36,7 +66,7 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative min-h-[90vh] flex items-center overflow-hidden group">
+    <section className="relative min-h-[80vh] flex items-center overflow-hidden group">
       <div className="absolute inset-0 z-0">
         <AnimatePresence mode="popLayout">
           <motion.img
@@ -79,18 +109,7 @@ export function HeroSection() {
       {/* Content */}
       <div className="container mx-auto px-4 relative z-10 flex flex-col items-center text-center">
         <div className="max-w-4xl">
-          {/* <motion.h1
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground leading-tight mb-6"
-          >
-            Punjab Education
-            <br></br>
-            <span className="gradient-text">Initiatives</span>
-            <br />
-            Management Authority
-          </motion.h1> */}
+          
 
           <motion.p
             initial={{ opacity: 0, y: 50 }}
@@ -130,7 +149,7 @@ export function HeroSection() {
                   <iframe
                     width="100%"
                     height="100%"
-                    src="https://www.youtube.com/embed/Xh0mC_zYstY?autoplay=1"
+                    src="https://www.youtube.com/embed/Duk59ywlbNQ"
                     title="PEIMA Introduction Video"
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -148,12 +167,7 @@ export function HeroSection() {
             transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
             className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6"
           >
-            {[
-              { value: "4276+", label: "Schools Managed" },
-              { value: "590820+", label: "Students Enrolled" },
-              { value: "21095", label: "Teachers Trained" },
-              { value: "41", label: "Districts Covered" },
-            ].map((stat, index) => (
+            {stats.map((stat, index) => (
               <div
                 key={index}
                 className="text-center p-4 rounded-xl bg-black/20 backdrop-blur-md border border-white/10 hover:bg-black/30 transition-colors"

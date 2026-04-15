@@ -1,97 +1,72 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Search, Filter, MapPin, Users, Calendar, ArrowRight } from "lucide-react";
+import { Calendar, Filter, Download, ArrowRight, ExternalLink, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
-import aboutBuilding from "@/assets/about-building.jpg";
-import studentsLearning from "@/assets/students-learning.jpg";
 
-const projects = [
-  {
-    id: "pssp",
-    title: "Punjab School Support Program (PSSP)",
-    description: "A flagship program managing low-performing public schools to enhance educational outcomes through improved management, teacher training, and infrastructure development.",
-    image: aboutBuilding,
-    category: "School Management",
-    status: "Active",
-    schools: 1247,
-    students: "500K+",
-    districts: 36,
-    startDate: "2016",
-  },
-  {
-    id: "edtech",
-    title: "EdTech Integration Initiative",
-    description: "Modernizing classrooms with digital learning tools, smart boards, tablets, and computer labs to prepare students for the digital age and enhance learning outcomes.",
-    image: studentsLearning,
-    category: "Technology",
-    status: "Expanding",
-    schools: 500,
-    students: "150K+",
-    districts: 20,
-    startDate: "2020",
-  },
-  {
-    id: "teacher-excellence",
-    title: "Teacher Excellence Program",
-    description: "Comprehensive professional development for educators focusing on modern teaching methodologies, assessment techniques, and student-centered learning approaches.",
-    image: aboutBuilding,
-    category: "Training",
-    status: "Ongoing",
-    schools: 1000,
-    students: "18K+ Teachers",
-    districts: 36,
-    startDate: "2018",
-  },
-  {
-    id: "infrastructure",
-    title: "School Infrastructure Development",
-    description: "Renovation and modernization of school buildings, construction of new facilities, and provision of essential amenities for better learning environments.",
-    image: studentsLearning,
-    category: "Infrastructure",
-    status: "Active",
-    schools: 800,
-    students: "400K+",
-    districts: 30,
-    startDate: "2019",
-  },
-  {
-    id: "assessment",
-    title: "Quality Assessment Testing (QAT)",
-    description: "Regular evaluation of student learning outcomes through standardized assessments to identify gaps and improve educational quality across schools.",
-    image: aboutBuilding,
-    category: "Assessment",
-    status: "Annual",
-    schools: 1247,
-    students: "500K+",
-    districts: 36,
-    startDate: "2017",
-  },
-  {
-    id: "textbooks",
-    title: "Free Textbook Distribution",
-    description: "Provision of free textbooks and learning materials to all students in PEIMA-managed schools, ensuring equal access to quality educational resources.",
-    image: studentsLearning,
-    category: "Resources",
-    status: "Yearly",
-    schools: 1247,
-    students: "500K+",
-    districts: 36,
-    startDate: "2016",
-  },
-];
+interface Project {
+  _id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  linkUrl: string;
+  fileUrl: string;
+  category: string;
+  status: string;
+  startDate: string;
+  createdAt: string;
+}
 
-const categories = ["All", "School Management", "Technology", "Training", "Infrastructure", "Assessment", "Resources"];
+const categories = ["All", "Active", "Ongoing", "Expanding"];
 
 export default function Projects() {
+  const [projects, setProjects] = useState<Project[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProjects();
+  }, []);
+
+  const fetchProjects = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/projects');
+      if (response.ok) {
+        const data = await response.json();
+        setProjects(data);
+      }
+    } catch (error) {
+      console.error('Error fetching projects:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownload = async (project: Project) => {
+    try {
+      if (!project._id) {
+        console.error('No project ID available');
+        return;
+      }
+
+      const proxyUrl = `http://localhost:5000/api/projects/${project._id}/proxy`;
+      const link = document.createElement('a');
+      link.href = proxyUrl;
+      link.download = project.title || 'project';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error('Download error:', error);
+      alert('Failed to download file. Please try again.');
+    }
+  };
 
   const filteredProjects = projects.filter((project) => {
-    const matchesSearch = project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      project.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = project.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      project.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === "All" || project.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
@@ -99,7 +74,7 @@ export default function Projects() {
   return (
     <MainLayout>
       {/* Page Header */}
-      <section className="page-header">
+      <section className="page-header !py-8">
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -150,80 +125,99 @@ export default function Projects() {
       {/* Projects Grid */}
       <section className="section-padding bg-secondary/30">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredProjects.map((project, index) => (
-              <motion.article
-                key={project.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="bg-card rounded-2xl overflow-hidden shadow-peima-sm hover:shadow-peima-lg transition-all duration-500 group"
-              >
-                <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  <div className="absolute top-4 left-4 flex gap-2">
-                    <span className="px-3 py-1 bg-primary/90 text-primary-foreground text-xs font-medium rounded-full">
-                      {project.category}
-                    </span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                      project.status === "Active" ? "bg-green-500 text-white" :
-                      project.status === "Expanding" ? "bg-blue-500 text-white" :
-                      "bg-orange-500 text-white"
-                    }`}>
-                      {project.status}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors line-clamp-2">
-                    {project.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
-                    {project.description}
-                  </p>
-
-                  <div className="grid grid-cols-3 gap-4 py-4 border-t border-border mb-4">
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-primary">{project.schools}</div>
-                      <div className="text-xs text-muted-foreground">Schools</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-primary">{project.students}</div>
-                      <div className="text-xs text-muted-foreground">Beneficiaries</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-primary">{project.districts}</div>
-                      <div className="text-xs text-muted-foreground">Districts</div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center text-muted-foreground text-sm">
-                      <Calendar className="h-4 w-4 mr-1" />
-                      Since {project.startDate}
-                    </div>
-                    <Link to={`/projects/${project.id}`}>
-                      <Button variant="ghost" size="sm" className="text-primary hover:bg-primary/10">
-                        Details <ArrowRight className="ml-1 h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </motion.article>
-            ))}
-          </div>
-
-          {filteredProjects.length === 0 && (
+          {loading ? (
             <div className="text-center py-16">
-              <p className="text-muted-foreground text-lg">No projects found matching your criteria.</p>
+              <p className="text-muted-foreground text-lg">Loading projects...</p>
             </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredProjects.map((project, index) => (
+                  <motion.article
+                    key={project._id}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                    className="bg-card rounded-2xl overflow-hidden shadow-peima-sm hover:shadow-peima-lg transition-all duration-500 group cursor-pointer"
+                    onClick={() => project.linkUrl && window.open(project.linkUrl, '_blank')}
+                  >
+                    <div className="relative h-48 overflow-hidden">
+                      {project.imageUrl ? (
+                        <img
+                          src={project.imageUrl}
+                          alt={project.title}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-400 to-blue-600">
+                          <span className="text-white text-4xl">🏢</span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                      <div className="absolute top-4 left-4">
+                        <span className={`px-3 py-1 text-xs font-medium rounded-full ${
+                          project.category === 'Active' ? 'bg-green-500 text-white' :
+                          project.category === 'Ongoing' ? 'bg-yellow-500 text-white' :
+                          project.category === 'Expanding' ? 'bg-purple-500 text-white' :
+                          'bg-green-500 text-white'
+                        }`}>
+                          {project.category || 'Active'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-6">
+                      <h3 className="text-xl font-bold text-foreground mb-3 group-hover:text-primary transition-colors line-clamp-2">
+                        {project.title}
+                      </h3>
+                      <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
+                        {project.description}
+                      </p>
+
+                      <div className="flex items-center justify-between pt-4 border-t border-border">
+                        <span className="text-muted-foreground text-sm">
+                          {project.createdAt ? new Date(project.createdAt).toLocaleDateString() : ''}
+                        </span>
+                        <div className="flex gap-2">
+                          {project.fileUrl && (
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-primary hover:bg-primary/10"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDownload(project);
+                              }}
+                            >
+                              <Download className="mr-1 h-4 w-4" />
+                              Download
+                            </Button>
+                          )}
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="text-primary hover:bg-primary/10"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              project.linkUrl && window.open(project.linkUrl, '_blank');
+                            }}
+                          >
+                            Details <ArrowRight className="ml-1 h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.article>
+                ))}
+              </div>
+
+              {filteredProjects.length === 0 && (
+                <div className="text-center py-16">
+                  <p className="text-muted-foreground text-lg">No projects found matching your criteria.</p>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>

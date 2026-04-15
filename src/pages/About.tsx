@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Check, Target, Eye, Award, Users, Building, GraduationCap } from "lucide-react";
-import aboutBuilding from "@/assets/about-building.jpg";
+import { Check, Target, Eye, Award, Users, Building, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
 import trainingWorkshop from "@/assets/training-workshop.jpg";
+import { useState, useEffect } from "react";
 
 const objectives = [
   "Design, implement and manage reformatory initiatives in the education sector",
@@ -15,18 +15,82 @@ const objectives = [
   "Monitor and evaluate educational outcomes regularly",
 ];
 
-const team = [
-  { name: "Chairman PEIMA", role: "Leadership", icon: Award },
-  { name: "Managing Director", role: "Operations", icon: Users },
-  { name: "Director Academics", role: "Education", icon: GraduationCap },
-  { name: "Director Admin", role: "Administration", icon: Building },
-];
-
 export default function About() {
+  const [schoolInfo, setSchoolInfo] = useState({
+    totalSchools: "0",
+    students: "0",
+    teachers: "0",
+    districts: "0"
+  });
+  const [images, setImages] = useState([]);
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  useEffect(() => {
+    fetchSchoolInfo();
+    fetchImages();
+  }, []);
+
+  const fetchSchoolInfo = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/school-info');
+      if (response.ok) {
+        const data = await response.json();
+        setSchoolInfo({
+          totalSchools: data.totalSchools?.toLocaleString() || "0",
+          students: data.students?.toLocaleString() || "0",
+          teachers: data.teachers?.toLocaleString() || "0",
+          districts: data.districts?.toLocaleString() || "0"
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching school info:', error);
+    }
+  };
+
+  const fetchImages = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/images');
+      if (response.ok) {
+        const data = await response.json();
+        setImages(data);
+      }
+    } catch (error) {
+      console.error('Error fetching images:', error);
+    }
+  };
+
+  const teamMembers = images.length === 0 ? [
+    { name: "Chairman PEIMA", designation: "Leadership", icon: Award },
+    { name: "Managing Director", designation: "Operations", icon: Users },
+    { name: "Director Academics", designation: "Education", icon: GraduationCap },
+    { name: "Director Admin", designation: "Administration", icon: Building },
+  ] : images;
+
+  const itemsPerSlide = 4;
+  const totalSlides = Math.ceil(teamMembers.length / itemsPerSlide);
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % totalSlides);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
+  };
+
+  const goToSlide = (index) => {
+    setCurrentSlide(index);
+  };
+
+  const getVisibleMembers = () => {
+    const start = currentSlide * itemsPerSlide;
+    const end = start + itemsPerSlide;
+    return teamMembers.slice(start, end);
+  };
+
   return (
     <MainLayout>
       {/* Page Header */}
-      <section className="page-header">
+      <section className="page-header !py-8">
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -45,7 +109,7 @@ export default function About() {
       </section>
 
       {/* Introduction */}
-      <section className="section-padding bg-background">
+      <section className="section-padding bg-background !pt-8 md:!pt-10 !pb-8 md:!pb-10">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <motion.div
@@ -74,8 +138,10 @@ export default function About() {
               <div className="flex flex-wrap gap-4">
                 {[
                   { value: "2012", label: "Established" },
-                  { value: "1247+", label: "Schools" },
-                  { value: "36", label: "Districts" },
+                  { value: schoolInfo.totalSchools || "1247+", label: "Schools" },
+                  { value: schoolInfo.districts || "36", label: "Districts" },
+                  { value: schoolInfo.students || "450K+", label: "Students" },
+                  { value: schoolInfo.teachers || "12K+", label: "Teachers" },
                 ].map((stat, i) => (
                   <div key={i} className="bg-secondary rounded-xl px-6 py-4 text-center">
                     <div className="text-2xl font-bold text-primary">{stat.value}</div>
@@ -93,7 +159,7 @@ export default function About() {
               className="relative"
             >
               <img
-                src={aboutBuilding}
+                src="/peimapic.png"
                 alt="PEIMA Building"
                 className="rounded-2xl shadow-peima-lg w-full h-[450px] object-cover"
               />
@@ -106,7 +172,7 @@ export default function About() {
       </section>
 
       {/* Vision & Mission */}
-      <section id="vision" className="section-padding bg-secondary/30">
+      <section id="vision" className="section-padding bg-secondary/30 !pt-8 md:!pt-10 !pb-4 md:!pb-6">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <motion.div
@@ -151,7 +217,7 @@ export default function About() {
       </section>
 
       {/* Objectives */}
-      <section id="objectives" className="section-padding bg-background">
+      <section id="objectives" className="section-padding bg-background !pt-4 md:!pt-6 !pb-8">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -190,14 +256,14 @@ export default function About() {
       </section>
 
       {/* Leadership */}
-      <section id="organogram" className="section-padding bg-primary">
+      <section id="organogram" className="section-padding bg-primary !pt-8 md:!pt-10 !pb-16">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
             <span className="inline-block px-4 py-1 bg-peima-gold/20 text-peima-gold rounded-full text-sm font-medium mb-4">
               Leadership
@@ -208,23 +274,73 @@ export default function About() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {team.map((member, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center group hover:bg-white/20 transition-colors"
-              >
-                <div className="w-20 h-20 bg-peima-gold rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                  <member.icon className="h-10 w-10 text-primary" />
-                </div>
-                <h3 className="text-lg font-bold text-primary-foreground mb-1">{member.name}</h3>
-                <p className="text-primary-foreground/70 text-sm">{member.role}</p>
-              </motion.div>
-            ))}
+          <div className="relative">
+            {/* Navigation Buttons */}
+            {totalSlides > 1 && (
+              <>
+                <button
+                  onClick={prevSlide}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-20 bg-peima-gold text-primary p-3 rounded-full shadow-lg hover:bg-peima-gold/80 transition-colors"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <button
+                  onClick={nextSlide}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-20 bg-peima-gold text-primary p-3 rounded-full shadow-lg hover:bg-peima-gold/80 transition-colors"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              </>
+            )}
+
+            {/* Team Members Carousel */}
+            <div className="overflow-hidden">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                {getVisibleMembers().map((member, index) => (
+                  <motion.div
+                    key={images.length === 0 ? index : member._id}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                    className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center group hover:bg-white/20 transition-colors"
+                  >
+                    {images.length === 0 ? (
+                      <div className="w-20 h-20 bg-peima-gold rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                        <member.icon className="h-10 w-10 text-primary" />
+                      </div>
+                    ) : (
+                      <div className="w-20 h-20 rounded-full overflow-hidden mx-auto mb-4 group-hover:scale-110 transition-transform">
+                        <img
+                          src={member.imageUrl}
+                          alt={member.name || "Team Member"}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <h3 className="text-lg font-bold text-primary-foreground mb-1">{member.name || "Team Member"}</h3>
+                    <p className="text-primary-foreground/70 text-sm">{images.length === 0 ? member.designation : (member.designation || "Team Member")}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+
+            {/* Dots Indicator */}
+            {totalSlides > 1 && (
+              <div className="flex justify-center mt-6 space-x-2">
+                {Array.from({ length: totalSlides }).map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => goToSlide(index)}
+                    className={`w-3 h-3 rounded-full transition-colors ${
+                      currentSlide === index 
+                        ? 'bg-peima-gold' 
+                        : 'bg-white/30 hover:bg-white/50'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>

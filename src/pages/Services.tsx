@@ -1,110 +1,115 @@
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
-  GraduationCap,
-  Users,
-  Building2,
-  BookOpen,
-  Lightbulb,
-  BarChart3,
-  CheckCircle2,
+  Calendar,
+  FileText,
+  Download,
+  Search,
+  Eye,
+  ExternalLink,
+  Clock,
+  Tag,
   ArrowRight,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
-const services = [
-  {
-    id: "management",
-    icon: GraduationCap,
-    title: "School Management",
-    description: "Comprehensive management of public sector schools with focus on quality education delivery and administrative excellence.",
-    features: [
-      "Academic supervision and monitoring",
-      "Administrative management support",
-      "Resource allocation and optimization",
-      "Performance evaluation systems",
-      "Parent-teacher engagement programs",
-    ],
-    color: "from-blue-500 to-blue-600",
-  },
-  {
-    id: "training",
-    icon: Users,
-    title: "Teacher Training & Development",
-    description: "Professional development programs for educators to enhance teaching methodologies and student engagement techniques.",
-    features: [
-      "Continuous professional development",
-      "Subject-specific training workshops",
-      "Classroom management skills",
-      "Assessment and evaluation techniques",
-      "Technology integration training",
-    ],
-    color: "from-green-500 to-green-600",
-  },
-  {
-    id: "infrastructure",
-    icon: Building2,
-    title: "Infrastructure Development",
-    description: "Modernization of school facilities including classrooms, libraries, and digital learning environments.",
-    features: [
-      "Classroom renovation and construction",
-      "Library and lab establishment",
-      "Computer lab setup",
-      "Furniture and equipment provision",
-      "Sanitation facilities improvement",
-    ],
-    color: "from-orange-500 to-orange-600",
-  },
-  {
-    id: "curriculum",
-    icon: BookOpen,
-    title: "Curriculum Support",
-    description: "Implementation of updated curriculum standards and provision of quality learning materials for students.",
-    features: [
-      "Free textbook distribution",
-      "Supplementary learning materials",
-      "Curriculum alignment support",
-      "Assessment tools development",
-      "Activity-based learning resources",
-    ],
-    color: "from-purple-500 to-purple-600",
-  },
-  {
-    id: "edtech",
-    icon: Lightbulb,
-    title: "EdTech Integration",
-    description: "Introduction of digital learning tools and smart classroom technologies to enhance educational outcomes.",
-    features: [
-      "Smart classroom implementation",
-      "Digital content development",
-      "E-learning platforms",
-      "Educational apps and tools",
-      "Virtual learning support",
-    ],
-    color: "from-pink-500 to-pink-600",
-  },
-  {
-    id: "quality",
-    icon: BarChart3,
-    title: "Quality Assurance",
-    description: "Regular monitoring and evaluation of educational standards through comprehensive assessment programs.",
-    features: [
-      "Quality Assessment Testing (QAT)",
-      "Learning outcome measurement",
-      "School performance monitoring",
-      "Data-driven improvement plans",
-      "External evaluation support",
-    ],
-    color: "from-cyan-500 to-cyan-600",
-  },
-];
+interface Advertisement {
+  _id: string;
+  title: string;
+  description: string;
+  fileUrl: string;
+  category: string;
+  openingDate: string;
+  closingDate: string;
+  status: string;
+  createdAt: string;
+}
 
-export default function Services() {
+const categories = ["All", "Jobs", "Tenders", "Reallocation", "Miscellaneous"];
+
+export default function Advertisement() {
+  const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchAdvertisements();
+  }, []);
+
+  const fetchAdvertisements = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/advertisements');
+      if (response.ok) {
+        const data = await response.json();
+        setAdvertisements(data);
+      }
+    } catch (error) {
+      console.error('Error fetching advertisements:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownload = async (advertisement: Advertisement, isDownload: boolean = true) => {
+    try {
+      if (!advertisement._id) {
+        console.error('No advertisement ID available');
+        return;
+      }
+
+      // Use backend proxy endpoint to download/view file
+      const proxyUrl = `http://localhost:5000/api/advertisements/${advertisement._id}/proxy`;
+
+      if (isDownload) {
+        // Create download link using proxy endpoint
+        const link = document.createElement('a');
+        link.href = proxyUrl;
+        link.download = advertisement.title || 'advertisement';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } else {
+        // Open in new tab
+        window.open(proxyUrl, '_blank');
+      }
+    } catch (error) {
+      console.error('Download error:', error);
+      alert('Failed to access file. Please try again.');
+    }
+  };
+
+  const filteredAdvertisements = advertisements.filter((item) => {
+    const matchesSearch = item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.description?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'Active':
+        return 'bg-green-100 text-green-700';
+      case 'Expired':
+        return 'bg-red-100 text-red-700';
+      case 'Upcoming':
+        return 'bg-blue-100 text-blue-700';
+      default:
+        return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  const isExpired = (closingDate: string) => {
+    return new Date(closingDate) < new Date();
+  };
+
   return (
     <MainLayout>
       {/* Page Header */}
-      <section className="page-header">
+      <section className="page-header !py-8">
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -113,83 +118,125 @@ export default function Services() {
             className="text-center"
           >
             <h1 className="text-4xl md:text-5xl font-bold text-primary-foreground mb-4">
-              Our Services
+              Advertisements
             </h1>
             <p className="text-primary-foreground/80 text-lg max-w-2xl mx-auto">
-              Comprehensive educational services designed to transform Punjab's public schools
+              Latest job opportunities, tenders, and official announcements
             </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Services Detail */}
-      <section className="section-padding bg-background">
+      {/* Filters */}
+      <section className="py-8 bg-background border-b border-border sticky top-[72px] z-30 glass">
         <div className="container mx-auto px-4">
-          <div className="space-y-24">
-            {services.map((service, index) => (
-              <motion.div
-                key={service.id}
-                id={service.id}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8 }}
-                className={`grid grid-cols-1 lg:grid-cols-2 gap-12 items-center ${
-                  index % 2 === 1 ? "lg:flex-row-reverse" : ""
-                }`}
-              >
-                <div className={index % 2 === 1 ? "lg:order-2" : ""}>
-                  <div
-                    className={`w-20 h-20 rounded-2xl bg-gradient-to-br ${service.color} flex items-center justify-center mb-6`}
-                  >
-                    <service.icon className="h-10 w-10 text-white" />
-                  </div>
-                  <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                    {service.title}
-                  </h2>
-                  <p className="text-muted-foreground text-lg mb-8 leading-relaxed">
-                    {service.description}
-                  </p>
-
-                  <div className="space-y-4 mb-8">
-                    {service.features.map((feature, i) => (
-                      <div key={i} className="flex items-center gap-3">
-                        <CheckCircle2 className="h-5 w-5 text-peima-green shrink-0" />
-                        <span className="text-foreground">{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <Link to="/contact">
-                    <Button className="bg-primary hover:bg-primary/90">
-                      Learn More
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </Link>
-                </div>
-
-                <div className={`relative ${index % 2 === 1 ? "lg:order-1" : ""}`}>
-                  <div
-                    className={`relative w-full h-96 rounded-2xl bg-gradient-to-br ${service.color} p-8 flex items-center justify-center`}
-                  >
-                    <service.icon className="h-40 w-40 text-white/30" />
-                    <div className="absolute inset-0 bg-black/10 rounded-2xl" />
-                  </div>
-                  <div
-                    className={`absolute -bottom-6 ${
-                      index % 2 === 1 ? "-right-6" : "-left-6"
-                    } w-32 h-32 bg-peima-gold rounded-2xl flex items-center justify-center`}
-                  >
-                    <span className="text-4xl font-bold text-primary">0{index + 1}</span>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+            <div className="relative w-full md:w-96">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                placeholder="Search advertisements..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-12 py-6 border-2 border-secondary focus:border-primary rounded-full"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2 justify-center">
+              {categories.map((category) => (
+                <Button
+                  key={category}
+                  variant={selectedCategory === category ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-full ${selectedCategory === category ? "bg-primary" : ""}`}
+                >
+                  {category}
+                </Button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CTA */}
+      {/* Advertisements Grid */}
+      <section className="section-padding bg-secondary/30 !pt-6 md:!pt-8">
+        <div className="container mx-auto px-4">
+          {loading ? (
+            <div className="text-center py-16">
+              <p className="text-muted-foreground text-lg">Loading advertisements...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredAdvertisements.map((advertisement, index) => (
+                <motion.div
+                  key={advertisement._id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  className="bg-card rounded-xl overflow-hidden shadow-peima-sm hover:shadow-peima-lg transition-all duration-500 group"
+                >
+                  <div className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-center gap-2">
+                        <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(isExpired(advertisement.closingDate) ? 'Expired' : advertisement.status || 'Active')}`}>
+                          {isExpired(advertisement.closingDate) ? 'Expired' : advertisement.status || 'Active'}
+                        </span>
+                        <span className="px-2 py-1 bg-secondary text-primary text-xs rounded-full">
+                          {advertisement.category || 'General'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-foreground mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                      {advertisement.title}
+                    </h3>
+                    
+                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
+                      {advertisement.description}
+                    </p>
+
+                    <div className="space-y-2 mb-4">
+                      <div className="flex items-center text-muted-foreground text-sm">
+                        <Calendar className="h-4 w-4 mr-2" />
+                        <span>Opening: {advertisement.openingDate ? new Date(advertisement.openingDate).toLocaleDateString() : 'N/A'}</span>
+                      </div>
+                      <div className="flex items-center text-muted-foreground text-sm">
+                        <Clock className="h-4 w-4 mr-2" />
+                        <span>Closing: {advertisement.closingDate ? new Date(advertisement.closingDate).toLocaleDateString() : 'N/A'}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Button 
+                        onClick={() => handleDownload(advertisement, true)}
+                        className="flex-1 bg-primary hover:bg-primary/90"
+                      >
+                        <Download className="mr-2 h-4 w-4" />
+                        Download
+                      </Button>
+                      <Button 
+                        variant="outline"
+                        onClick={() => handleDownload(advertisement, false)}
+                        className="px-3"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+
+          {filteredAdvertisements.length === 0 && !loading && (
+            <div className="text-center py-16">
+              <p className="text-muted-foreground text-lg">No advertisements found matching your criteria.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* CTA Section */}
       <section className="py-20 bg-primary">
         <div className="container mx-auto px-4 text-center">
           <motion.div

@@ -1,90 +1,60 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Calendar, ArrowRight, Eye } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import studentsLearning from "@/assets/students-learning.jpg";
 import trainingWorkshop from "@/assets/training-workshop.jpg";
 
-const news = [
-  {
-    id: 1,
-    title: "PEIMA Schools Achieve Record-Breaking QAT Results 2025",
-    excerpt:
-      "Students from PEIMA-managed schools demonstrate exceptional performance in Quality Assessment Test with a 15% improvement over previous year.",
-    date: "April 21, 2025",
-    category: "Achievement",
-    image: studentsLearning,
-    views: 1256,
-  },
-  {
-    id: 2,
-    title: "New Teacher Training Program Launched Across 36 Districts",
-    excerpt:
-      "Comprehensive professional development initiative aims to enhance teaching quality in all PEIMA schools across Punjab province.",
-    date: "March 28, 2025",
-    category: "Training",
-    image: trainingWorkshop,
-    views: 892,
-  },
-  {
-    id: 3,
-    title: "Free Textbook Distribution Completed for Academic Year 2025",
-    excerpt:
-      "Over 2 million textbooks distributed to students across PEIMA schools ensuring equal access to quality learning materials.",
-    date: "March 14, 2025",
-    category: "Resources",
-    image: studentsLearning,
-    views: 1534,
-  },
-];
-
-const announcements = [
-  {
-    title: "Reallocation - PEIMA (PSSP) SPELL-XI Apply Online",
-    date: "Apr 21, 2025",
-    isNew: true,
-  },
-  {
-    title: "INDENT OF FREE TEXT BOOKS 2025",
-    date: "Mar 21, 2025",
-    isNew: true,
-  },
-  {
-    title: "Schedule and List of selected PEIMA Schools for LSA-2025",
-    date: "Mar 14, 2025",
-    isNew: false,
-  },
-  {
-    title: "B-Form availability for All Students Appearing in QAT 2025",
-    date: "Mar 13, 2025",
-    isNew: false,
-  },
-  {
-    title: "Date Sheet QAT 2025",
-    date: "Mar 03, 2025",
-    isNew: false,
-  },
-];
-
 export function NewsSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [news, setNews] = useState([]);
+  const [advertisements, setAdvertisements] = useState([]);
+
+  useEffect(() => {
+    fetchNews();
+    fetchAdvertisements();
+  }, []);
+
+  const fetchNews = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/news');
+      if (response.ok) {
+        const data = await response.json();
+        setNews(data.slice(0, 3)); // Show only 3 news items
+      }
+    } catch (error) {
+      console.error('Error fetching news:', error);
+    }
+  };
+
+  const fetchAdvertisements = async () => {
+    try {
+      const response = await fetch('http://localhost:5000/api/advertisements');
+      if (response.ok) {
+        const data = await response.json();
+        setAdvertisements(data.slice(0, 5)); // Show only 3 advertisements
+      }
+    } catch (error) {
+      console.error('Error fetching advertisements:', error);
+    }
+  };
 
   return (
-    <section ref={ref} className="section-padding bg-secondary/30 relative">
+    <section ref={ref} className="!py-8 bg-secondary/20 relative">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-6"
         >
-          <span className="inline-block px-4 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">
+          <span className="inline-block px-4 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-3">
             Stay Updated
           </span>
-          <h2 className="section-title text-foreground mb-4">News & Announcements</h2>
+          <h2 className="section-title text-foreground mb-3">News & Advertisements</h2>
           <p className="section-subtitle">
             Latest updates, events, and important announcements from PEIMA
           </p>
@@ -95,7 +65,7 @@ export function NewsSection() {
           <div className="lg:col-span-2 space-y-6">
             {news.map((item, index) => (
               <motion.article
-                key={item.id}
+                key={item._id || index}
                 initial={{ opacity: 0, y: 30 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
@@ -103,7 +73,7 @@ export function NewsSection() {
               >
                 <div className="md:w-1/3 overflow-hidden">
                   <img
-                    src={item.image}
+                    src={item.imageUrl || studentsLearning}
                     alt={item.title}
                     className="w-full h-48 md:h-full object-cover"
                   />
@@ -116,7 +86,7 @@ export function NewsSection() {
                       </span>
                       <div className="flex items-center text-muted-foreground text-sm">
                         <Calendar className="h-4 w-4 mr-1" />
-                        {item.date}
+                        {new Date(item.createdAt || item.date).toLocaleDateString()}
                       </div>
                     </div>
                     <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
@@ -129,10 +99,10 @@ export function NewsSection() {
                   <div className="flex items-center justify-between mt-4">
                     <div className="flex items-center text-muted-foreground text-sm">
                       <Eye className="h-4 w-4 mr-1" />
-                      {item.views} views
+                      {item.views || 0} views
                     </div>
                     <Link
-                      to={`/news/${item.id}`}
+                      to={`/news/${item._id || item.id}`}
                       className="flex items-center text-primary font-medium text-sm hover:gap-2 gap-1 transition-all"
                     >
                       Read More
@@ -142,6 +112,15 @@ export function NewsSection() {
                 </div>
               </motion.article>
             ))}
+            {/* View All News Button */}
+            <div className="text-center mt-8">
+              <Link to="/news">
+                <Button variant="outline" className="px-8">
+                  View All News
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
           </div>
 
           {/* Announcements Sidebar */}
@@ -153,13 +132,13 @@ export function NewsSection() {
           >
             <h3 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
               <span className="w-1 h-6 bg-peima-gold rounded-full"></span>
-              Latest Announcements
+              Latest Advertisements
             </h3>
             <div className="space-y-4">
-              {announcements.map((item, index) => (
+              {advertisements.map((item, index) => (
                 <Link
-                  key={index}
-                  to="/news"
+                  key={item._id || index}
+                  to="/services"
                   className="block p-4 rounded-xl bg-secondary/50 hover:bg-secondary transition-colors group"
                 >
                   <div className="flex items-start gap-2">
@@ -172,13 +151,15 @@ export function NewsSection() {
                       {item.title}
                     </h4>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">{item.date}</p>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {new Date(item.createdAt || item.date).toLocaleDateString()}
+                  </p>
                 </Link>
               ))}
             </div>
-            <Link to="/news">
+            <Link to="/services">
               <Button variant="outline" className="w-full mt-6">
-                View All Announcements
+                View All Advertisements
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>

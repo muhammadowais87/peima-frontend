@@ -4,7 +4,6 @@ import { StatsSection } from "@/components/home/StatsSection";
 import { AboutSection } from "@/components/home/AboutSection";
 import { ServicesSection } from "@/components/home/ServicesSection";
 import { NewsSection } from "@/components/home/NewsSection";
-import { CTASection } from "@/components/home/CTASection";
 
 const Index = () => {
   return (
@@ -12,9 +11,8 @@ const Index = () => {
       <HeroSection />
       <StatsSection />
       <AboutSection />
-      <ServicesSection />
       <NewsSection />
-      <CTASection />
+      <ServicesSection />
     </MainLayout>
   );
 };

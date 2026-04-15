@@ -3,10 +3,10 @@ import { useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const stats = [
+const defaultStats = [
   {
     value: 4276,
-    suffix: "+",
+    suffix: "",
     label: "Schools Under Management",
     description: "Public sector schools managed across Punjab",
   },
@@ -18,7 +18,7 @@ const stats = [
   },
   {
     value: 21095,
-    suffix: "+",
+    suffix: "",
     label: "Teachers Trained",
     description: "Professional development programs completed",
   },
@@ -35,7 +35,7 @@ const leadershipMessages = [
     role: "Chairperson's Message",
     name: "Mr. Ali Raza",
     image: "/person1.png",
-    description: "The going on epoch is an era of knowledge. The role of knowledge has come to be identified as an engine of growth and a factor of production. Hence the buzzword of 'knowledge economies' has rained currency in the development of literature. In today's world, the knowledge provides the foundation stone on which the edifice of society has been erected. Therefore, for developing countries like Pakistan to be able to break the straitjacket of poverty, and retention of under-development, the related policy focuses on education to become the topmost national imperative and priority towards its goals.\n\nI am immensely proud that the Government of Punjab has risen to meet the challenges and trying the best efforts to fulfill its promise of promoting education in all over the province through the establishment of the Public-Private Partnership. The PEIMA is an appreciating supportive body for strengthening school education in the province. As per the 17 prescribed functions, the Commission would be able to undertake various programs aimed at the promotion of education in the province through a Public-Private Partnership."
+    description: "The going on epoch is an era of knowledge. The role of knowledge has come to be identified as an engine of growth and a factor of production. Hence the buzzword of 'knowledge economies' has rained currency in the development of literature. In today's world, the knowledge provides the foundation stone on which the edifice of society has been erected. Therefore, for developing countries like Pakistan to be able to break the straitjacket of poverty, and retention of under-development, the related policy focuses on education to become the topmost national imperative and priority towards its goals.\n\nI am immensely proud that the Government of Punjab has risen to meet the challenges and trying the best efforts to fulfill its promise of promoting education in all over the province through the establishment of the Public-Private Partnership."
   },
   {
     role: "Chief Executive Officer's Message",
@@ -45,28 +45,7 @@ const leadershipMessages = [
   }
 ];
 
-const leadershipTeam = [
-  {
-    name: "Mr. Ali Raza",
-    designation: "Chairperson",
-    image: "/person1.png"
-  },
-  {
-    name: "MR. Imtiaz Shahid Gondal",
-    designation: "Chief Executive Officer",
-    image: "/person3.png"
-  },
-  {
-    name: "Ms. Zerva Sadiq",
-    designation: "Director Monitoring & Evaluation",
-    image: "/person2.png"
-  },
-  {
-    name: "Ms. Sobia Samreen",
-    designation: "Director( Corporate Cooperations)",
-    image: "/person4.png"
-  }
-];
+// leadershipTeam state will hold fetched data instead of static array
 
 function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
   const [count, setCount] = useState(0);
@@ -103,38 +82,118 @@ function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
 export function StatsSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [stats, setStats] = useState(defaultStats);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [teamStartIndex, setTeamStartIndex] = useState(0);
+  const [leadershipTeam, setLeadershipTeam] = useState<any[]>([]);
+  const teamVisibleCount = 3;
+  const teamMaxStartIndex = Math.max(0, leadershipTeam.length - teamVisibleCount);
+  const cardShiftPercent = 100 / teamVisibleCount;
+
+  const showPrevTeam = () => setTeamStartIndex((prev) => Math.max(0, prev - 1));
+  const showNextTeam = () => setTeamStartIndex((prev) => Math.min(teamMaxStartIndex, prev + 1));
+
+  const fetchSchoolInfo = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/school-info');
+      if (!res.ok) throw new Error('Failed to fetch school info');
+      const data = await res.json();
+
+      setStats([
+        {
+          value: Number(data.totalSchools ?? defaultStats[0].value),
+          suffix: "",
+          label: "Schools Under Management",
+          description: "Public sector schools managed across Punjab",
+        },
+        {
+          value: Number(data.students ?? defaultStats[1].value),
+          suffix: "+",
+          label: "Students Enrolled",
+          description: "Children receiving quality education",
+        },
+        {
+          value: Number(data.teachers ?? defaultStats[2].value),
+          suffix: "+",
+          label: "Teachers Trained",
+          description: "Professional development programs completed",
+        },
+        {
+          value: Number(data.districts ?? defaultStats[3].value),
+          suffix: "",
+          label: "Districts Covered",
+          description: "Comprehensive coverage across Punjab",
+        },
+      ]);
+    } catch (error) {
+      console.error('School stats fetch error:', error);
+    }
+  };
+
+  const fetchLeadershipTeam = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/images');
+      if (!res.ok) throw new Error('Failed to fetch leadership team images');
+      const data = await res.json();
+      setLeadershipTeam(data);
+    } catch (error) {
+      console.error('Leadership images fetch error:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchSchoolInfo();
+    fetchLeadershipTeam();
+
+    const handleSchoolInfoUpdate = () => {
+      fetchSchoolInfo();
+      fetchLeadershipTeam();
+    };
+
+    window.addEventListener('schoolInfoUpdated', handleSchoolInfoUpdate);
+    return () => window.removeEventListener('schoolInfoUpdated', handleSchoolInfoUpdate);
+  }, []);
 
   const nextSlide = () => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
     setDirection(1);
     setCurrentIndex((prev) => (prev + 1) % leadershipMessages.length);
+    setTimeout(() => setIsTransitioning(false), 400);
   };
 
   const prevSlide = () => {
+    if (isTransitioning) return;
+    setIsTransitioning(true);
     setDirection(-1);
     setCurrentIndex((prev: number) => (prev - 1 + leadershipMessages.length) % leadershipMessages.length);
+    setTimeout(() => setIsTransitioning(false), 400);
   };
 
   const slideVariants = {
     enter: (direction: number) => ({
       x: direction > 0 ? 1000 : -1000,
-      opacity: 0
+      opacity: 0,
+      scale: 0.8
     }),
     center: {
       zIndex: 1,
       x: 0,
-      opacity: 1
+      opacity: 1,
+      scale: 1
     },
     exit: (direction: number) => ({
       zIndex: 0,
       x: direction < 0 ? 1000 : -1000,
-      opacity: 0
+      opacity: 0,
+      scale: 0.8
     })
   };
 
   return (
-    <section ref={ref} className="py-20 bg-gradient-to-br from-primary via-peima-navy to-peima-navy-light relative overflow-hidden">
+    <section ref={ref} className="!py-12 bg-gradient-to-br from-primary via-peima-navy to-peima-navy-light relative overflow-hidden">
       {/* Decorative Elements */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-peima-gold/10 rounded-full blur-3xl" />
@@ -146,7 +205,7 @@ export function StatsSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-16"
+          className="text-center mb-6"
         >
           <h2 className="section-title text-primary-foreground mb-4">Our Impact in Numbers</h2>
           <p className="section-subtitle text-primary-foreground/70">
@@ -154,7 +213,7 @@ export function StatsSection() {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {stats.map((stat, index) => (
             <motion.div
               key={index}
@@ -174,20 +233,22 @@ export function StatsSection() {
 
         {/* Sliding Leadership Message Section */}
         <div className="max-w-6xl mx-auto bg-white rounded-xl overflow-hidden shadow-2xl relative">
-          <AnimatePresence initial={false} custom={direction}>
-            <motion.div
-              key={currentIndex}
-              custom={direction}
-              variants={slideVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{
-                x: { type: "spring", stiffness: 300, damping: 30 },
-                opacity: { duration: 0.2 }
-              }}
-              className="flex flex-col md:flex-row min-h-[400px]"
-            >
+          <div className="relative min-h-[400px] overflow-hidden">
+            <AnimatePresence initial={false} custom={direction} mode="sync">
+              <motion.div
+                key={currentIndex}
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{
+                  x: { type: "tween", duration: 0.4, ease: "easeInOut" },
+                  opacity: { duration: 0.3 },
+                  scale: { type: "tween", duration: 0.4, ease: "easeInOut" }
+                }}
+                className="absolute inset-0 flex flex-col md:flex-row"
+              >
               {/* Image Container with Controls */}
               <div className="w-full md:w-2/5 relative overflow-hidden group">
                 <img
@@ -199,13 +260,15 @@ export function StatsSection() {
                 {/* Navigation Buttons */}
                 <button
                   onClick={prevSlide}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white p-2 transition-colors z-20"
+                  disabled={isTransitioning}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white p-2 transition-colors z-20 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft className="w-6 h-6" />
                 </button>
                 <button
                   onClick={nextSlide}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white p-2 transition-colors z-20"
+                  disabled={isTransitioning}
+                  className="absolute right-0 top-1/2 -translate-y-1/2 bg-black/20 hover:bg-black/40 text-white p-2 transition-colors z-20 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronRight className="w-6 h-6" />
                 </button>
@@ -227,38 +290,63 @@ export function StatsSection() {
               </div>
             </motion.div>
           </AnimatePresence>
+          </div>
         </div>
 
         {/* Leadership Team Row */}
-        <div className="mt-24">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-6xl mx-auto">
-            {leadershipTeam.map((member, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.2 + index * 0.1 }}
-                className="flex flex-col items-center text-center"
-              >
-                <div className="relative mb-6">
-                  {/* Glow effect */}
-                  <div className="absolute inset-0 bg-white/20 rounded-full blur-xl animate-pulse" />
-                  <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-full border-4 border-white overflow-hidden shadow-2xl">
-                    <img
-                      src={member.image}
-                      alt={member.name}
-                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
-                    />
+        <div className="mt-12 max-w-6xl mx-auto relative">
+          <button
+            onClick={showPrevTeam}
+            disabled={teamStartIndex === 0}
+            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 rounded-full bg-black/20 hover:bg-black/40 text-white p-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            aria-label="Show previous leadership members"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <button
+            onClick={showNextTeam}
+            disabled={teamStartIndex >= teamMaxStartIndex}
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 rounded-full bg-black/20 hover:bg-black/40 text-white p-2 disabled:opacity-40 disabled:cursor-not-allowed"
+            aria-label="Show next leadership members"
+          >
+            <ChevronRight className="w-6 h-6" />
+          </button>
+
+          <div className="overflow-hidden">
+            <motion.div
+              className="flex gap-4 transition-transform duration-500"
+              style={{
+                transform: `translateX(-${teamStartIndex * cardShiftPercent}%)`
+              }}
+            >
+              {leadershipTeam.map((member, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={isInView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.6, delay: 0.2 + index * 0.1 }}
+                  className="flex-shrink-0 flex flex-col items-center text-center"
+                  style={{ width: `calc((100% - 2rem) / 3)`, minWidth: `calc((100% - 2rem) / 3)`}}
+                >
+                  <div className="relative mb-6">
+                    <div className="absolute inset-0 bg-white/20 rounded-full blur-xl animate-pulse" />
+                    <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-full border-4 border-white overflow-hidden shadow-2xl">
+                      <img
+                        src={member.imageUrl || member.image}
+                        alt={member.name}
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                      />
+                    </div>
                   </div>
-                </div>
-                <h4 className="text-lg md:text-xl font-bold text-white mb-1 tracking-wider uppercase">
-                  {member.name}
-                </h4>
-                <p className="text-peima-gold font-medium text-sm md:text-base">
-                  Designation: {member.designation}
-                </p>
-              </motion.div>
-            ))}
+                  <h4 className="text-lg md:text-xl font-bold text-white mb-1 tracking-wider uppercase">
+                    {member.name}
+                  </h4>
+                  <p className="text-peima-gold font-medium text-sm md:text-base">
+                    {member.designation}
+                  </p>
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
         </div>
       </div>
