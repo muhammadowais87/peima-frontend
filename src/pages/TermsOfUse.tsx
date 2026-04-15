@@ -98,7 +98,7 @@ export default function TermsOfUse() {
 
   const fetchTermsOfUse = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/settings");
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         if (data?.termsOfUseContent) {

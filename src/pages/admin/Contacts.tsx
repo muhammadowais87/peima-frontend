@@ -30,7 +30,7 @@ export default function Contacts() {
 
   const fetchContacts = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/contacts');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts`);
       const data = await response.json();
       setContacts(data);
     } catch (error) {
@@ -43,7 +43,7 @@ export default function Contacts() {
 
   const fetchDepartmentContacts = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/contacts/departments');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/departments`);
       const data = response.ok ? await response.json() : [];
       setDepartmentContacts(data);
     } catch (error) {
@@ -67,7 +67,7 @@ export default function Contacts() {
     if (!window.confirm('Are you sure you want to delete this contact submission?')) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/contacts/${id}`, {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/${id}`, {
         method: 'DELETE',
       });
 
@@ -87,7 +87,7 @@ export default function Contacts() {
     if (!window.confirm('Are you sure you want to delete this department contact?')) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/contacts/departments/${id}`, {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/departments/${id}`, {
         method: 'DELETE',
       });
 
@@ -117,7 +117,7 @@ export default function Contacts() {
     setMessage('');
 
     try {
-      const response = await fetch('http://localhost:5000/api/contacts/departments', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/departments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

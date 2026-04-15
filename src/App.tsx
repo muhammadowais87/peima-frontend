@@ -46,7 +46,7 @@ function StartupModal() {
 
   const fetchStartupModal = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/home-modals/active");
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/home-modals/active`);
       if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data) && data.length > 0) {
@@ -64,7 +64,7 @@ function StartupModal() {
 
   const fetchStartupModalSettings = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/settings");
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
       if (!response.ok) return;
 
       const data = await response.json();

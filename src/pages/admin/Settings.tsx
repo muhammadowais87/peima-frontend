@@ -71,7 +71,7 @@ export default function Settings() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/settings');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         setSettings(data);
@@ -83,7 +83,7 @@ export default function Settings() {
 
   const fetchHomeModals = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/home-modals');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/home-modals`);
       if (response.ok) {
         const data = await response.json();
         setHomeModals(data);
@@ -118,7 +118,7 @@ export default function Settings() {
     setHomeModalMessage('');
 
     try {
-      const url = editingModalId ? `http://localhost:5000/api/home-modals/${editingModalId}` : 'http://localhost:5000/api/home-modals';
+      const url = editingModalId ? `${globalThis.apiBaseUrl}/api/home-modals/${editingModalId}` : `${globalThis.apiBaseUrl}/api/home-modals`;
       const method = editingModalId ? 'PUT' : 'POST';
       const response = await fetch(url, {
         method,
@@ -160,7 +160,7 @@ export default function Settings() {
   const handleDeleteModal = async (id: string) => {
     if (!window.confirm('Delete this modal?')) return;
     try {
-      const response = await fetch(`http://localhost:5000/api/home-modals/${id}`, {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/home-modals/${id}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${localStorage.getItem('adminToken') || ''}`,
@@ -192,7 +192,7 @@ export default function Settings() {
     setMessage("");
 
     try {
-      const response = await fetch('http://localhost:5000/api/settings', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

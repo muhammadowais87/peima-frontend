@@ -71,7 +71,7 @@ export function Footer() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/settings');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         setSettings(data);
@@ -83,7 +83,7 @@ export function Footer() {
 
   const fetchQuickLinks = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/quick-links');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links`);
       if (response.ok) {
         const data = await response.json();
         setQuickLinks(Array.isArray(data) ? data : []);

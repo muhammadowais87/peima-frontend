@@ -35,7 +35,7 @@ export function HeroSection() {
 
   const fetchHeroStats = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/school-info');
+      const res = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
       if (!res.ok) throw new Error('Failed to fetch school info');
       const data = await res.json();
       setStats([

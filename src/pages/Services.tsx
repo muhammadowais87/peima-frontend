@@ -42,7 +42,7 @@ export default function Advertisement() {
 
   const fetchAdvertisements = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/advertisements');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/advertisements`);
       if (response.ok) {
         const data = await response.json();
         setAdvertisements(data);
@@ -62,7 +62,7 @@ export default function Advertisement() {
       }
 
       // Use backend proxy endpoint to download/view file
-      const proxyUrl = `http://localhost:5000/api/advertisements/${advertisement._id}/proxy`;
+      const proxyUrl = `${globalThis.apiBaseUrl}/api/advertisements/${advertisement._id}/proxy`;
 
       if (isDownload) {
         // Create download link using proxy endpoint

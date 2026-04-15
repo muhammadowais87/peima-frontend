@@ -29,7 +29,7 @@ export default function Projects() {
 
   const fetchProjects = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/projects');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/projects`);
       const data = await response.json();
       setProjects(data);
     } catch (error) {
@@ -57,7 +57,7 @@ export default function Projects() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch('http://localhost:5000/api/upload', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -95,8 +95,8 @@ export default function Projects() {
 
     try {
       const url = editingProject 
-        ? `http://localhost:5000/api/projects/${editingProject._id}`
-        : 'http://localhost:5000/api/projects';
+        ? `${globalThis.apiBaseUrl}/api/projects/${editingProject._id}`
+        : `${globalThis.apiBaseUrl}/api/projects`;
       
       const method = editingProject ? 'PUT' : 'POST';
 
@@ -147,7 +147,7 @@ export default function Projects() {
     if (!window.confirm('Are you sure you want to delete this project?')) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/projects/${id}`, {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/projects/${id}`, {
         method: 'DELETE',
       });
 

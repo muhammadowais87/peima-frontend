@@ -39,7 +39,7 @@ export default function Downloads() {
 
   const fetchDownloads = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/downloads');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/downloads`);
       const data = await response.json();
       setDownloads(data);
     } catch (error) {
@@ -67,7 +67,7 @@ export default function Downloads() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch('http://localhost:5000/api/upload', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -130,8 +130,8 @@ export default function Downloads() {
 
     try {
       const url = editingDownload 
-        ? `http://localhost:5000/api/downloads/${editingDownload._id}`
-        : 'http://localhost:5000/api/downloads';
+        ? `${globalThis.apiBaseUrl}/api/downloads/${editingDownload._id}`
+        : `${globalThis.apiBaseUrl}/api/downloads`;
       
       const method = editingDownload ? 'PUT' : 'POST';
 
@@ -177,7 +177,7 @@ export default function Downloads() {
     if (!window.confirm('Are you sure you want to delete this download?')) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/downloads/${id}`, {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/downloads/${id}`, {
         method: 'DELETE',
       });
 

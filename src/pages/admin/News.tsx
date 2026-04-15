@@ -28,7 +28,7 @@ export default function News() {
 
   const fetchNews = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/news');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/news`);
       const data = await response.json();
       setNews(data);
     } catch (error) {
@@ -56,7 +56,7 @@ export default function News() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch('http://localhost:5000/api/upload', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -81,8 +81,8 @@ export default function News() {
 
     try {
       const url = editingNews 
-        ? `http://localhost:5000/api/news/${editingNews._id}`
-        : 'http://localhost:5000/api/news';
+        ? `${globalThis.apiBaseUrl}/api/news/${editingNews._id}`
+        : `${globalThis.apiBaseUrl}/api/news`;
       
       const method = editingNews ? 'PUT' : 'POST';
 
@@ -126,7 +126,7 @@ export default function News() {
     if (!window.confirm('Are you sure you want to delete this news?')) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/news/${id}`, {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/news/${id}`, {
         method: 'DELETE',
       });
 
@@ -166,7 +166,7 @@ export default function News() {
   const handleCardClick = async (newsItem) => {
     try {
       // Increment views in database
-      await fetch(`http://localhost:5000/api/news/${newsItem._id}/views`, {
+      await fetch(`${globalThis.apiBaseUrl}/api/news/${newsItem._id}/views`, {
         method: 'POST',
       });
       

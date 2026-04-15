@@ -38,7 +38,7 @@ export default function Advertisement() {
 
   const fetchAdvertisements = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/advertisements');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/advertisements`);
       const data = await response.json();
       setAdvertisements(data);
     } catch (error) {
@@ -66,7 +66,7 @@ export default function Advertisement() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch('http://localhost:5000/api/upload', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -114,8 +114,8 @@ export default function Advertisement() {
 
     try {
       const url = editingAdvertisement 
-        ? `http://localhost:5000/api/advertisements/${editingAdvertisement._id}`
-        : 'http://localhost:5000/api/advertisements';
+        ? `${globalThis.apiBaseUrl}/api/advertisements/${editingAdvertisement._id}`
+        : `${globalThis.apiBaseUrl}/api/advertisements`;
       
       const method = editingAdvertisement ? 'PUT' : 'POST';
 
@@ -161,7 +161,7 @@ export default function Advertisement() {
     if (!window.confirm('Are you sure you want to delete this advertisement?')) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/advertisements/${id}`, {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/advertisements/${id}`, {
         method: 'DELETE',
       });
 

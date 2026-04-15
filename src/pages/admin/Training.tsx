@@ -30,7 +30,7 @@ export default function Training() {
 
   const fetchQuickLinks = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/quick-links");
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links`);
       const data = response.ok ? await response.json() : [];
       setLinks(data);
     } catch (error) {
@@ -53,7 +53,7 @@ export default function Training() {
     setMessage("");
 
     try {
-      const response = await fetch("http://localhost:5000/api/quick-links", {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -87,7 +87,7 @@ export default function Training() {
     if (!window.confirm("Are you sure you want to delete this quick link?")) return;
 
     try {
-      const response = await fetch(`http://localhost:5000/api/quick-links/${id}`, {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links/${id}`, {
         method: "DELETE",
       });
 

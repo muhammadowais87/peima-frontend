@@ -31,7 +31,7 @@ export default function Downloads() {
 
   const fetchDownloads = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/downloads');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/downloads`);
       if (response.ok) {
         const data = await response.json();
         setDownloads(data);
@@ -51,7 +51,7 @@ export default function Downloads() {
       }
 
       // Use backend proxy endpoint to download file
-      const proxyUrl = `http://localhost:5000/api/downloads/${download._id}/proxy`;
+      const proxyUrl = `${globalThis.apiBaseUrl}/api/downloads/${download._id}/proxy`;
       
       // Create download link using proxy endpoint
       const link = document.createElement('a');

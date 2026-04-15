@@ -57,7 +57,7 @@ export default function Contact() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/settings');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         setSettings(data);
@@ -69,7 +69,7 @@ export default function Contact() {
 
   const fetchDepartmentContacts = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/contacts/departments');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/departments`);
       if (response.ok) {
         const data = await response.json();
         setDepartmentContacts(data);
@@ -93,7 +93,7 @@ export default function Contact() {
     setMessage('');
 
     try {
-      const response = await fetch('http://localhost:5000/api/contacts', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

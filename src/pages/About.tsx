@@ -32,7 +32,7 @@ export default function About() {
 
   const fetchSchoolInfo = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/school-info');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
       if (response.ok) {
         const data = await response.json();
         setSchoolInfo({
@@ -49,7 +49,7 @@ export default function About() {
 
   const fetchImages = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/images');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/images`);
       if (response.ok) {
         const data = await response.json();
         setImages(data);

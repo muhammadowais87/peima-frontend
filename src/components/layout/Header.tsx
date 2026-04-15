@@ -79,9 +79,9 @@ export function Header() {
       // Existing API does not expose /search endpoints; fetch lists and filter client-side.
       // Use allSettled so one failed endpoint does not break the whole search experience.
       const [newsResult, projectsResult, downloadsResult] = await Promise.allSettled([
-        fetch('http://localhost:5000/api/news'),
-        fetch('http://localhost:5000/api/projects'),
-        fetch('http://localhost:5000/api/downloads'),
+        fetch(`${globalThis.apiBaseUrl}/api/news`),
+        fetch(`${globalThis.apiBaseUrl}/api/projects`),
+        fetch(`${globalThis.apiBaseUrl}/api/downloads`),
       ]);
 
       const readJsonIfOk = async (result) => {

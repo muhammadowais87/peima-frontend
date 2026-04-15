@@ -23,7 +23,7 @@ export default function Training() {
 
   const fetchQuickLinks = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/quick-links");
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links`);
       if (response.ok) {
         const data = await response.json();
         setQuickLinks(data);

@@ -32,7 +32,7 @@ export default function Projects() {
 
   const fetchProjects = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/projects');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/projects`);
       if (response.ok) {
         const data = await response.json();
         setProjects(data);
@@ -51,7 +51,7 @@ export default function Projects() {
         return;
       }
 
-      const proxyUrl = `http://localhost:5000/api/projects/${project._id}/proxy`;
+      const proxyUrl = `${globalThis.apiBaseUrl}/api/projects/${project._id}/proxy`;
       const link = document.createElement('a');
       link.href = proxyUrl;
       link.download = project.title || 'project';

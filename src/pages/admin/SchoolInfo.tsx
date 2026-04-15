@@ -26,7 +26,7 @@ export default function SchoolInfo() {
 
   const fetchSchoolInfo = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/school-info');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
       const data = await response.json();
       setSchoolData({
         totalSchools: data.totalSchools ?? '',
@@ -44,7 +44,7 @@ export default function SchoolInfo() {
       const token = localStorage.getItem('adminToken');
       if (!token) return;
 
-      const response = await fetch('http://localhost:5000/api/admin/me', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/admin/me`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -75,7 +75,7 @@ export default function SchoolInfo() {
     setMessage("");
 
     try {
-      const response = await fetch('http://localhost:5000/api/school-info', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/school-info`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -118,7 +118,7 @@ export default function SchoolInfo() {
         return;
       }
 
-      const response = await fetch('http://localhost:5000/api/admin/update', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/admin/update`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

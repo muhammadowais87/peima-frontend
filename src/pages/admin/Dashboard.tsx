@@ -61,7 +61,7 @@ export default function AdminDashboard() {
 
     const verifyToken = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/admin/me', {
+        const response = await fetch(`${globalThis.apiBaseUrl}/api/admin/me`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -98,7 +98,7 @@ export default function AdminDashboard() {
 
   const fetchSchoolStats = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/school-info');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
       const data = await response.json();
       
       setStatsCards([
@@ -125,7 +125,7 @@ export default function AdminDashboard() {
     setLoginError('');
 
     try {
-      const response = await fetch('http://localhost:5000/api/admin/login', {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/admin/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

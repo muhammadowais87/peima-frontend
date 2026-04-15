@@ -20,7 +20,7 @@ export function NewsSection() {
 
   const fetchNews = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/news');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/news`);
       if (response.ok) {
         const data = await response.json();
         setNews(data.slice(0, 3)); // Show only 3 news items
@@ -32,7 +32,7 @@ export function NewsSection() {
 
   const fetchAdvertisements = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/advertisements');
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/advertisements`);
       if (response.ok) {
         const data = await response.json();
         setAdvertisements(data.slice(0, 5)); // Show only 3 advertisements
