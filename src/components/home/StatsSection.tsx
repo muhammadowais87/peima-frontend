@@ -174,9 +174,9 @@ export function StatsSection() {
 
   const slideVariants = {
     enter: (direction: number) => ({
-      x: direction > 0 ? 1000 : -1000,
+      x: direction > 0 ? 80 : -80,
       opacity: 0,
-      scale: 0.8
+      scale: 0.98
     }),
     center: {
       zIndex: 1,
@@ -186,9 +186,9 @@ export function StatsSection() {
     },
     exit: (direction: number) => ({
       zIndex: 0,
-      x: direction < 0 ? 1000 : -1000,
+      x: direction < 0 ? 80 : -80,
       opacity: 0,
-      scale: 0.8
+      scale: 0.98
     })
   };
 
@@ -243,18 +243,18 @@ export function StatsSection() {
                 animate="center"
                 exit="exit"
                 transition={{
-                  x: { type: "tween", duration: 0.4, ease: "easeInOut" },
-                  opacity: { duration: 0.3 },
-                  scale: { type: "tween", duration: 0.4, ease: "easeInOut" }
+                  x: { type: "tween", duration: 0.32, ease: "easeInOut" },
+                  opacity: { duration: 0.25 },
+                  scale: { type: "tween", duration: 0.32, ease: "easeInOut" }
                 }}
                 className="absolute inset-0 flex flex-col md:flex-row"
               >
               {/* Image Container with Controls */}
-              <div className="w-full md:w-2/5 relative overflow-hidden group">
+              <div className="w-full md:w-2/5 relative overflow-hidden group h-56 sm:h-64 md:h-auto md:min-h-[400px] flex-shrink-0">
                 <img
                   src={leadershipMessages[currentIndex].image}
                   alt={leadershipMessages[currentIndex].name}
-                  className="w-full h-full object-cover"
+                  className="block w-full h-full object-cover"
                 />
 
                 {/* Navigation Buttons */}
@@ -275,7 +275,7 @@ export function StatsSection() {
               </div>
 
               {/* Text Content Container */}
-              <div className="w-full md:w-3/5 p-6 md:p-8 flex flex-col justify-center">
+              <div className="w-full md:w-3/5 p-6 md:p-8 flex flex-col justify-center flex-1">
                 <h3 className="text-xl font-bold text-green-600 mb-2">
                   {leadershipMessages[currentIndex].role}
                 </h3>
@@ -284,9 +284,11 @@ export function StatsSection() {
                 </h4>
 
 
-                <p className="text-gray-700 leading-relaxed text-sm">
-                  {leadershipMessages[currentIndex].description}
-                </p>
+                <div className="max-h-72 sm:max-h-80 md:max-h-none overflow-y-auto md:overflow-visible pr-1">
+                  <p className="text-gray-700 leading-relaxed text-sm">
+                    {leadershipMessages[currentIndex].description}
+                  </p>
+                </div>
               </div>
             </motion.div>
           </AnimatePresence>
