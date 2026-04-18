@@ -13,6 +13,7 @@ import News from "./pages/News";
 import Downloads from "./pages/Downloads";
 import Contact from "./pages/Contact";
 import Training from "./pages/Training";
+import RTI from "./pages/RTI";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfUse from "./pages/TermsOfUse";
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -153,6 +154,7 @@ const App = () => (
           <Route path="/downloads" element={<Downloads />} />
           <Route path="/downloads/:id" element={<Downloads />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/rti" element={<RTI />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsOfUse />} />
           <Route path="/admin" element={<AdminDashboard />} />

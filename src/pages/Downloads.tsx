@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Calendar, FileText, Download, Search, Eye } from "lucide-react";
+import { Calendar, FileText, Download, Search, Eye, ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -17,16 +17,23 @@ interface Download {
   createdAt: string;
 }
 
-const categories = ["All", "Rules and Regulations", "Notifications", "Past Papers", "Miscellaneous", "QAT Result"];
+interface DownloadCategory {
+  _id: string;
+  title: string;
+  imageUrl?: string;
+}
 
 export default function Downloads() {
   const [downloads, setDownloads] = useState<Download[]>([]);
+  const [categories, setCategories] = useState<DownloadCategory[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [categoryPage, setCategoryPage] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchDownloads();
+    fetchCategories();
   }, []);
 
   const fetchDownloads = async () => {
@@ -40,6 +47,18 @@ export default function Downloads() {
       console.error('Error fetching downloads:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/download-categories`);
+      if (response.ok) {
+        const data = await response.json();
+        setCategories(Array.isArray(data) ? data : []);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
     }
   };
 
@@ -80,16 +99,16 @@ export default function Downloads() {
     return matchesSearch && matchesCategory;
   });
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Active':
-        return 'bg-green-100 text-green-800';
-      case 'Expired':
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
+  const categoryList = [{ _id: 'all', title: 'All' }, ...categories];
+  const categoriesPerPage = 3;
+  const totalCategoryPages = Math.max(1, Math.ceil(categoryList.length / categoriesPerPage));
+  const visibleCategories = categoryList.slice(categoryPage * categoriesPerPage, (categoryPage + 1) * categoriesPerPage);
+
+  useEffect(() => {
+    if (categoryPage > totalCategoryPages - 1) {
+      setCategoryPage(0);
     }
-  };
+  }, [totalCategoryPages, categoryPage]);
 
   return (
     <MainLayout>
@@ -125,17 +144,52 @@ export default function Downloads() {
                 className="pl-12 py-6 border-2 border-secondary focus:border-primary rounded-full"
               />
             </div>
-            <div className="flex flex-wrap gap-2 justify-center">
-              {categories.map((category) => (
-                <Button
-                  key={category}
-                  variant={selectedCategory === category ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`rounded-full ${selectedCategory === category ? "bg-primary" : ""}`}
+          </div>
+
+          <div className="mt-6">
+            <div className="flex items-center justify-end gap-2 mb-3">
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setCategoryPage((prev) => Math.max(0, prev - 1))}
+                disabled={categoryPage === 0}
+                className="rounded-full"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setCategoryPage((prev) => Math.min(totalCategoryPages - 1, prev + 1))}
+                disabled={categoryPage >= totalCategoryPages - 1}
+                className="rounded-full"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {visibleCategories.map((category) => (
+                <button
+                  key={category._id}
+                  onClick={() => setSelectedCategory(category.title)}
+                  className={`text-left border rounded-xl overflow-hidden transition-all ${
+                    selectedCategory === category.title
+                      ? "border-primary ring-2 ring-primary/30"
+                      : "border-border hover:border-primary/50"
+                  }`}
                 >
-                  {category}
-                </Button>
+                  <div className="h-28 bg-secondary/50 flex items-center justify-center overflow-hidden">
+                    {category.imageUrl ? (
+                      <img src={category.imageUrl} alt={category.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <ImageIcon className="h-8 w-8 text-primary/60" />
+                    )}
+                  </div>
+                  <div className="px-4 py-3">
+                    <p className="font-semibold text-foreground">{category.title}</p>
+                  </div>
+                </button>
               ))}
             </div>
           </div>

@@ -105,15 +105,22 @@ export function Footer() {
     if (!email || !email.includes('@')) {
       return;
     }
-    
+
     try {
-      // Here you can implement the subscription logic
-      // For now, we'll just show a success message
-      alert('Thank you for subscribing! You will receive updates at: ' + email);
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/subscribers`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || 'Subscription failed');
+      }
+      alert(data.message || 'Thank you for subscribing!');
       setEmail('');
     } catch (error) {
       console.error('Subscription error:', error);
-      alert('Subscription failed. Please try again.');
+      alert((error as Error).message || 'Subscription failed. Please try again.');
     }
   };
 

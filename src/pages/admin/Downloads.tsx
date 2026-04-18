@@ -1,16 +1,16 @@
 import { useState, useEffect } from "react";
-import {
-  Menu, X, Bell, Search, Folder, LogOut, Save, Trash2, Edit, Plus, FileText, MoreVertical,
-} from "lucide-react";
+import { Search, Save, Trash2, Edit, Plus, FileText, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 export default function Downloads() {
-  const [downloads, setDownloads] = useState([]);
-  const [activeMenuDownloadId, setActiveMenuDownloadId] = useState(null);
+  const [downloads, setDownloads] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const [editingDownload, setEditingDownload] = useState(null);
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
+  const [editingDownload, setEditingDownload] = useState<any>(null);
+  const [editingCategory, setEditingCategory] = useState<any>(null);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
@@ -20,21 +20,21 @@ export default function Downloads() {
     fileSize: '',
     category: ''
   });
+  const [categoryFormData, setCategoryFormData] = useState({
+    title: '',
+    imageUrl: '',
+  });
   const [uploading, setUploading] = useState(false);
+  const [categoryUploading, setCategoryUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState('');
+  const [categoryUploadMessage, setCategoryUploadMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [categoryLoading, setCategoryLoading] = useState(false);
   const [message, setMessage] = useState("");
-
-  const categories = [
-    'Rules and Regulations',
-    'Notifications',
-    'Past Papers',
-    'Miscellaneous',
-    'QAT Result'
-  ];
 
   useEffect(() => {
     fetchDownloads();
+    fetchCategories();
   }, []);
 
   const fetchDownloads = async () => {
@@ -48,7 +48,18 @@ export default function Downloads() {
     }
   };
 
-  const handleInputChange = (e) => {
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/download-categories`);
+      const data = await response.json();
+      setCategories(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      setMessage('Error fetching categories');
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -56,7 +67,15 @@ export default function Downloads() {
     }));
   };
 
-  const handleFileUpload = async (e) => {
+  const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCategoryFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
 
@@ -112,7 +131,39 @@ export default function Downloads() {
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleCategoryImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+
+    setCategoryUploadMessage('Uploading...');
+    setCategoryUploading(true);
+
+    try {
+      const data = new FormData();
+      data.append('file', selectedFile);
+
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+        method: 'POST',
+        body: data,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Upload failed');
+      }
+
+      const result = await response.json();
+      setCategoryFormData(prev => ({ ...prev, imageUrl: result.url || '' }));
+      setCategoryUploadMessage('Image uploaded successfully!');
+    } catch (error: any) {
+      console.error('Category image upload error:', error);
+      setCategoryUploadMessage(error.message || 'Upload failed. Please try again.');
+    } finally {
+      setCategoryUploading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     
     // Validation
@@ -160,7 +211,50 @@ export default function Downloads() {
     }
   };
 
-  const handleEdit = (download) => {
+  const handleCategorySubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!categoryFormData.title.trim()) {
+      setMessage('Please enter category title.');
+      return;
+    }
+
+    setCategoryLoading(true);
+    setMessage('');
+
+    try {
+      const response = await fetch(
+        editingCategory
+          ? `${globalThis.apiBaseUrl}/api/download-categories/${editingCategory._id}`
+          : `${globalThis.apiBaseUrl}/api/download-categories`,
+        {
+        method: editingCategory ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(categoryFormData),
+      });
+
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.message || 'Error creating category');
+      }
+
+      setMessage(editingCategory ? 'Category updated successfully!' : 'Category added successfully!');
+      setCategoryFormData({ title: '', imageUrl: '' });
+      setCategoryUploadMessage('');
+      setShowCategoryForm(false);
+      setEditingCategory(null);
+      fetchCategories();
+    } catch (error: any) {
+      console.error('Error saving category:', error);
+      setMessage(error.message || 'Error saving category');
+    } finally {
+      setCategoryLoading(false);
+    }
+  };
+
+  const handleEdit = (download: any) => {
     setEditingDownload(download);
     setFormData({
       title: download.title,
@@ -173,7 +267,7 @@ export default function Downloads() {
     setShowForm(true);
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this download?')) return;
 
     try {
@@ -197,30 +291,67 @@ export default function Downloads() {
     setEditingDownload(null);
     setFormData({ title: '', description: '', fileUrl: '', fileType: '', fileSize: '', category: '' });
     setShowForm(true);
+    setShowCategoryForm(false);
+  };
+
+  const handleAddCategory = () => {
+    setShowCategoryForm(true);
+    setShowForm(false);
+    setEditingCategory(null);
+    setCategoryFormData({ title: '', imageUrl: '' });
+    setCategoryUploadMessage('');
+  };
+
+  const handleCategoryEdit = (category: any) => {
+    setEditingCategory(category);
+    setCategoryFormData({
+      title: category.title || '',
+      imageUrl: category.imageUrl || '',
+    });
+    setCategoryUploadMessage('');
+    setShowCategoryForm(true);
+    setShowForm(false);
+  };
+
+  const handleCategoryDelete = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this category?')) return;
+
+    try {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/download-categories/${id}`, {
+        method: 'DELETE',
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || 'Error deleting category');
+      }
+
+      setMessage('Category deleted successfully!');
+      if (editingCategory?._id === id) {
+        setEditingCategory(null);
+        setShowCategoryForm(false);
+        setCategoryFormData({ title: '', imageUrl: '' });
+      }
+      fetchCategories();
+      fetchDownloads();
+    } catch (error: any) {
+      console.error('Error deleting category:', error);
+      setMessage(error.message || 'Error deleting category');
+    }
   };
 
   const handleCancel = () => {
     setShowForm(false);
     setEditingDownload(null);
     setFormData({ title: '', description: '', fileUrl: '', fileType: '', fileSize: '', category: '' });
+    setShowCategoryDropdown(false);
   };
 
-  const getFileIcon = (fileType) => {
-    switch(fileType) {
-      case 'pdf': return '📄';
-      case 'doc':
-      case 'docx': return '📝';
-      case 'xls':
-      case 'xlsx': return '📊';
-      case 'ppt':
-      case 'pptx': return '📋';
-      default: return '📄';
-    }
-  };
-
-  const formatFileSize = (size) => {
-    if (!size) return 'Unknown size';
-    return size;
+  const handleCategoryCancel = () => {
+    setShowCategoryForm(false);
+    setEditingCategory(null);
+    setCategoryFormData({ title: '', imageUrl: '' });
+    setCategoryUploadMessage('');
   };
 
   return (
@@ -230,6 +361,10 @@ export default function Downloads() {
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-bold text-gray-800">Downloads Management</h2>
             <div className="flex items-center space-x-4">
+              <Button onClick={handleAddCategory} className="bg-slate-700 hover:bg-slate-800 text-white">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Category
+              </Button>
               <Button onClick={handleAddNew} className="bg-blue-600 hover:bg-blue-700 text-white">
                 <Plus className="mr-2 h-4 w-4" />
                 Add Download
@@ -252,6 +387,68 @@ export default function Downloads() {
           {message && (
             <div className={`mb-4 p-4 rounded ${message.includes('success') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
               {message}
+            </div>
+          )}
+
+          {showCategoryForm && (
+            <div className="bg-white rounded-lg shadow p-6 mb-6">
+              <h3 className="text-lg font-semibold mb-4">
+                {editingCategory ? 'Edit Download Category' : 'Add Download Category'}
+              </h3>
+              <form onSubmit={handleCategorySubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Category Title</label>
+                    <Input
+                      type="text"
+                      name="title"
+                      value={categoryFormData.title}
+                      onChange={handleCategoryInputChange}
+                      placeholder="Enter category title"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Upload Image (Optional)</label>
+                    <Input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,.gif"
+                      onChange={handleCategoryImageUpload}
+                    />
+                    {categoryUploading && <p className="text-sm mt-1 text-blue-600">Uploading image...</p>}
+                    {categoryUploadMessage && <p className="text-sm mt-1 text-gray-600">{categoryUploadMessage}</p>}
+                  </div>
+                </div>
+
+                {categoryFormData.imageUrl && (
+                  <div className="w-28 h-20 rounded-md overflow-hidden border border-gray-200">
+                    <img src={categoryFormData.imageUrl} alt="Category preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
+
+                <div className="flex space-x-4">
+                  <Button
+                    type="submit"
+                    disabled={categoryLoading}
+                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                  >
+                    {categoryLoading ? (
+                      <>
+                        <Save className="mr-2 h-4 w-4 animate-spin" />
+                        {editingCategory ? 'Updating...' : 'Adding...'}
+                      </>
+                    ) : (
+                      <>
+                        <Save className="mr-2 h-4 w-4" />
+                        {editingCategory ? 'Update Category' : 'Add Category'}
+                      </>
+                    )}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={handleCategoryCancel} className="bg-blue-600 hover:bg-blue-700 text-white border-blue-700">
+                    Cancel
+                  </Button>
+                </div>
+              </form>
             </div>
           )}
 
@@ -292,17 +489,20 @@ export default function Downloads() {
                         <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
                           {categories.map((category) => (
                             <button
-                              key={category}
+                              key={category._id}
                               type="button"
                               onClick={() => {
-                                setFormData(prev => ({ ...prev, category }));
+                                setFormData(prev => ({ ...prev, category: category.title }));
                                 setShowCategoryDropdown(false);
                               }}
                               className="block w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
                             >
-                              {category}
+                              {category.title}
                             </button>
                           ))}
+                          {categories.length === 0 && (
+                            <p className="px-3 py-2 text-sm text-gray-500">No categories found. Add a category first.</p>
+                          )}
                         </div>
                       )}
                     </div>
@@ -353,6 +553,48 @@ export default function Downloads() {
               </form>
             </div>
           )}
+
+          <div className="bg-white rounded-lg shadow p-6 mb-6">
+            <h3 className="text-lg font-semibold mb-4">Available Categories</h3>
+            {categories.length === 0 ? (
+              <p className="text-sm text-gray-500">No categories added yet. Click "Add Category" to create one.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {categories.map((category) => (
+                  <div key={category._id} className="border border-gray-200 rounded-lg p-3 flex flex-col gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 rounded-md bg-gray-100 overflow-hidden flex items-center justify-center">
+                        {category.imageUrl ? (
+                          <img src={category.imageUrl} alt={category.title} className="w-full h-full object-cover" />
+                        ) : (
+                          <ImageIcon className="w-5 h-5 text-gray-400" />
+                        )}
+                      </div>
+                      <p className="font-medium text-gray-700 truncate">{category.title}</p>
+                    </div>
+                    <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+                      <button
+                        type="button"
+                        className="flex items-center gap-1 px-2 py-1 text-blue-600 hover:bg-blue-50 rounded text-sm"
+                        onClick={() => handleCategoryEdit(category)}
+                      >
+                        <Edit size={14} />
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="flex items-center gap-1 px-2 py-1 text-red-600 hover:bg-red-50 rounded text-sm"
+                        onClick={() => handleCategoryDelete(category._id)}
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* Downloads List */}
           <div className="bg-white rounded-lg shadow p-6">

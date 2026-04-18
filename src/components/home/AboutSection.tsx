@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import { Check, Target, Eye, Award } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Check, Target, Eye, Award, ArrowRight } from "lucide-react";
 
 export function AboutSection() {
   const ref = useRef(null);
@@ -67,31 +68,41 @@ export function AboutSection() {
 
             {/* Vision & Mission Cards */}
             <div className="space-y-6 mb-8">
-              <div className="flex gap-4 p-4 bg-secondary/50 rounded-xl">
-                <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center shrink-0">
-                  <Eye className="h-6 w-6 text-primary-foreground" />
+              <Link to="/about" className="group block rounded-xl">
+                <div className="flex gap-4 p-4 bg-secondary/50 rounded-xl transition hover:bg-secondary/70 cursor-pointer">
+                  <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center shrink-0">
+                    <Eye className="h-6 w-6 text-primary-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-bold text-foreground mb-1">Our Vision</h4>
+                    <p className="text-sm text-muted-foreground">
+                      To become a leading institution for quality public education in Pakistan,
+                      setting benchmarks for educational excellence.
+                    </p>
+                  </div>
+                  <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <ArrowRight className="h-5 w-5 text-primary" />
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-foreground mb-1">Our Vision</h4>
-                  <p className="text-sm text-muted-foreground">
-                    To become a leading institution for quality public education in Pakistan,
-                    setting benchmarks for educational excellence.
-                  </p>
-                </div>
-              </div>
+              </Link>
 
-              <div className="flex gap-4 p-4 bg-secondary/50 rounded-xl">
-                <div className="w-12 h-12 bg-peima-gold rounded-lg flex items-center justify-center shrink-0">
-                  <Target className="h-6 w-6 text-primary" />
+              <Link to="/about" className="group block rounded-xl">
+                <div className="flex gap-4 p-4 bg-secondary/50 rounded-xl transition hover:bg-secondary/70 cursor-pointer">
+                  <div className="w-12 h-12 bg-peima-gold rounded-lg flex items-center justify-center shrink-0">
+                    <Target className="h-6 w-6 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-bold text-foreground mb-1">Our Mission</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Promoting free quality education through innovative programs, teacher
+                      development, and infrastructure enhancement.
+                    </p>
+                  </div>
+                  <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <ArrowRight className="h-5 w-5 text-primary" />
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-foreground mb-1">Our Mission</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Promoting free quality education through innovative programs, teacher
-                    development, and infrastructure enhancement.
-                  </p>
-                </div>
-              </div>
+              </Link>
             </div>
 
            

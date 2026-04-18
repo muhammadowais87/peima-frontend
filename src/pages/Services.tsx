@@ -3,24 +3,30 @@ import { motion } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
 import {
   Calendar,
-  FileText,
   Download,
   Search,
-  Eye,
   ExternalLink,
   Clock,
-  Tag,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+
+interface Category {
+  _id: string;
+  title: string;
+  imageUrl: string;
+}
 
 interface Advertisement {
   _id: string;
   title: string;
   description: string;
   fileUrl: string;
+  categoryId?: string;
   category: string;
   openingDate: string;
   closingDate: string;
@@ -28,17 +34,24 @@ interface Advertisement {
   createdAt: string;
 }
 
-const categories = ["All", "Jobs", "Tenders", "Reallocation", "Miscellaneous"];
+const CATEGORIES_PER_PAGE = 3;
 
 export default function Advertisement() {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [categoryPage, setCategoryPage] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    fetchCategories();
     fetchAdvertisements();
   }, []);
+
+  useEffect(() => {
+    setCategoryPage(0);
+  }, [categories]);
 
   const fetchAdvertisements = async () => {
     try {
@@ -54,6 +67,18 @@ export default function Advertisement() {
     }
   };
 
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/categories`);
+      if (response.ok) {
+        const data = await response.json();
+        setCategories(data);
+      }
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+    }
+  };
+
   const handleDownload = async (advertisement: Advertisement, isDownload: boolean = true) => {
     try {
       if (!advertisement._id) {
@@ -61,11 +86,9 @@ export default function Advertisement() {
         return;
       }
 
-      // Use backend proxy endpoint to download/view file
       const proxyUrl = `${globalThis.apiBaseUrl}/api/advertisements/${advertisement._id}/proxy`;
 
       if (isDownload) {
-        // Create download link using proxy endpoint
         const link = document.createElement('a');
         link.href = proxyUrl;
         link.download = advertisement.title || 'advertisement';
@@ -73,7 +96,6 @@ export default function Advertisement() {
         link.click();
         document.body.removeChild(link);
       } else {
-        // Open in new tab
         window.open(proxyUrl, '_blank');
       }
     } catch (error) {
@@ -85,7 +107,11 @@ export default function Advertisement() {
   const filteredAdvertisements = advertisements.filter((item) => {
     const matchesSearch = item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.description?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
+
+    const matchesCategory = selectedCategory === "All" ||
+      item.categoryId === selectedCategory ||
+      item.category === selectedCategory;
+
     return matchesSearch && matchesCategory;
   });
 
@@ -106,9 +132,14 @@ export default function Advertisement() {
     return new Date(closingDate) < new Date();
   };
 
+  const pageCount = Math.ceil(categories.length / CATEGORIES_PER_PAGE);
+  const visibleCategories = categories.slice(categoryPage * CATEGORIES_PER_PAGE, (categoryPage + 1) * CATEGORIES_PER_PAGE);
+  const selectedCategoryLabel = selectedCategory === 'All'
+    ? 'All Advertisements'
+    : categories.find((cat) => cat._id === selectedCategory)?.title || 'Selected Category';
+
   return (
     <MainLayout>
-      {/* Page Header */}
       <section className="page-header !py-8">
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -127,7 +158,6 @@ export default function Advertisement() {
         </div>
       </section>
 
-      {/* Filters */}
       <section className="py-8 bg-background border-b border-border sticky top-[72px] z-30 glass">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
@@ -140,24 +170,93 @@ export default function Advertisement() {
                 className="pl-12 py-6 border-2 border-secondary focus:border-primary rounded-full"
               />
             </div>
-            <div className="flex flex-wrap gap-2 justify-center">
-              {categories.map((category) => (
-                <Button
-                  key={category}
-                  variant={selectedCategory === category ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`rounded-full ${selectedCategory === category ? "bg-primary" : ""}`}
-                >
-                  {category}
-                </Button>
-              ))}
+            <div className="text-sm text-muted-foreground">
+              {selectedCategoryLabel}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Advertisements Grid */}
+      <section className="py-10 bg-background">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+
+              <p className="text-muted-foreground">Click a category block to filter advertisement listings.</p>
+            </div>
+            {selectedCategory !== 'All' && (
+              <Button
+                variant="outline"
+                onClick={() => setSelectedCategory('All')}
+              >
+                Show All
+              </Button>
+            )}
+          </div>
+
+          {categories.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-border bg-card p-10 text-center text-muted-foreground">
+              No advertisement categories are available yet. Please check back later.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {visibleCategories.map((category) => {
+                  const isActive = category._id === selectedCategory;
+                  return (
+                    <button
+                      key={category._id}
+                      onClick={() => setSelectedCategory(category._id)}
+                      className={`group overflow-hidden rounded-3xl border ${isActive ? 'border-primary bg-primary/10 shadow-lg' : 'border-transparent bg-card shadow-sm'} transition hover:-translate-y-1`}
+                    >
+                      <div className="relative h-56 overflow-hidden">
+                        <img
+                          src={category.imageUrl}
+                          alt={category.title}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        />
+                      </div>
+                      <div className="p-5 text-left">
+                        <p className="text-sm text-muted-foreground uppercase tracking-[0.2em] mb-2">
+                          Category
+                        </p>
+                        <h3 className="text-xl font-semibold text-foreground mb-3">{category.title}</h3>
+                        <div className="inline-flex items-center gap-2 text-primary font-medium">
+                          View {category.title}
+                          <ArrowRight className="h-4 w-4" />
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {pageCount > 1 && (
+                <div className="flex items-center justify-center gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => setCategoryPage((prev) => Math.max(prev - 1, 0))}
+                    disabled={categoryPage === 0}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    Page {categoryPage + 1} of {pageCount}
+                  </span>
+                  <Button
+                    variant="outline"
+                    onClick={() => setCategoryPage((prev) => Math.min(prev + 1, pageCount - 1))}
+                    disabled={categoryPage >= pageCount - 1}
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
       <section className="section-padding bg-secondary/30 !pt-6 md:!pt-8">
         <div className="container mx-auto px-4">
           {loading ? (
@@ -207,14 +306,14 @@ export default function Advertisement() {
                     </div>
 
                     <div className="flex gap-2">
-                      <Button 
+                      <Button
                         onClick={() => handleDownload(advertisement, true)}
                         className="flex-1 bg-primary hover:bg-primary/90"
                       >
                         <Download className="mr-2 h-4 w-4" />
                         Download
                       </Button>
-                      <Button 
+                      <Button
                         variant="outline"
                         onClick={() => handleDownload(advertisement, false)}
                         className="px-3"
@@ -236,7 +335,6 @@ export default function Advertisement() {
         </div>
       </section>
 
-      {/* CTA Section */}
       <section className="py-20 bg-primary">
         <div className="container mx-auto px-4 text-center">
           <motion.div

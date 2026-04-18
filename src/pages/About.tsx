@@ -274,29 +274,41 @@ export default function About() {
             </p>
           </motion.div>
 
-          <div className="relative">
-            {/* Navigation Buttons */}
-            {totalSlides > 1 && (
-              <>
-                <button
-                  onClick={prevSlide}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-20 bg-peima-gold text-primary p-3 rounded-full shadow-lg hover:bg-peima-gold/80 transition-colors"
-                >
-                  <ChevronLeft className="h-6 w-6" />
-                </button>
-                <button
-                  onClick={nextSlide}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-20 bg-peima-gold text-primary p-3 rounded-full shadow-lg hover:bg-peima-gold/80 transition-colors"
-                >
-                  <ChevronRight className="h-6 w-6" />
-                </button>
-              </>
-            )}
+          <div className="space-y-12">
+            {/* Individual rows for first 3 members - centered */}
+            {teamMembers.slice(0, 3).map((member, index) => (
+              <motion.div
+                key={images.length === 0 ? index : member._id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                className="flex justify-center"
+              >
+                <div className="w-80 bg-white/10 backdrop-blur-sm rounded-2xl p-8 text-center group hover:bg-white/20 transition-colors">
+                  {images.length === 0 ? (
+                    <div className="w-32 h-32 bg-peima-gold rounded-full flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                      <member.icon className="h-12 w-12 text-primary" />
+                    </div>
+                  ) : (
+                    <div className="w-32 h-32 rounded-full overflow-hidden mx-auto mb-6 group-hover:scale-110 transition-transform">
+                      <img
+                        src={member.imageUrl}
+                        alt={member.name || "Team Member"}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <h3 className="text-xl font-bold text-primary-foreground mb-2">{member.name || "Team Member"}</h3>
+                  <p className="text-primary-foreground/70 text-sm">{images.length === 0 ? member.designation : (member.designation || "Team Member")}</p>
+                </div>
+              </motion.div>
+            ))}
 
-            {/* Team Members Carousel */}
-            <div className="overflow-hidden">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                {getVisibleMembers().map((member, index) => (
+            {/* Bottom Grid - Remaining members */}
+            {teamMembers.length > 3 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+                {teamMembers.slice(3).map((member, index) => (
                   <motion.div
                     key={images.length === 0 ? index : member._id}
                     initial={{ opacity: 0, y: 30 }}
@@ -321,23 +333,6 @@ export default function About() {
                     <h3 className="text-lg font-bold text-primary-foreground mb-1">{member.name || "Team Member"}</h3>
                     <p className="text-primary-foreground/70 text-sm">{images.length === 0 ? member.designation : (member.designation || "Team Member")}</p>
                   </motion.div>
-                ))}
-              </div>
-            </div>
-
-            {/* Dots Indicator */}
-            {totalSlides > 1 && (
-              <div className="flex justify-center mt-6 space-x-2">
-                {Array.from({ length: totalSlides }).map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => goToSlide(index)}
-                    className={`w-3 h-3 rounded-full transition-colors ${
-                      currentSlide === index 
-                        ? 'bg-peima-gold' 
-                        : 'bg-white/30 hover:bg-white/50'
-                    }`}
-                  />
                 ))}
               </div>
             )}

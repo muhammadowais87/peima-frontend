@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const defaultStats = [
@@ -47,7 +47,7 @@ const leadershipMessages = [
 
 // leadershipTeam state will hold fetched data instead of static array
 
-function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
+function AnimatedCounter({ value }: { value: number }) {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
@@ -74,7 +74,6 @@ function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
   return (
     <span ref={ref}>
       {count.toLocaleString()}
-      {suffix}
     </span>
   );
 }
@@ -88,6 +87,12 @@ export function StatsSection() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [teamStartIndex, setTeamStartIndex] = useState(0);
   const [leadershipTeam, setLeadershipTeam] = useState<any[]>([]);
+  const leadershipMessagesWithImages = useMemo(() => {
+    return leadershipMessages.map((message, index) => ({
+      ...message,
+      image: leadershipTeam[index]?.imageUrl || message.image,
+    }));
+  }, [leadershipTeam]);
   const teamVisibleCount = 3;
   const teamMaxStartIndex = Math.max(0, leadershipTeam.length - teamVisibleCount);
   const cardShiftPercent = 100 / teamVisibleCount;
@@ -223,7 +228,20 @@ export function StatsSection() {
               className="stat-card group"
             >
               <div className="text-5xl md:text-6xl font-bold text-primary mb-2 group-hover:text-peima-gold transition-colors">
-                <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                {stat.suffix ? (
+                  <div className="flex flex-col items-center gap-1">
+                    <span className="tabular-nums leading-none">
+                      <AnimatedCounter value={stat.value} />
+                    </span>
+                    <span className="text-3xl md:text-4xl font-semibold leading-none">
+                      {stat.suffix}
+                    </span>
+                  </div>
+                ) : (
+                  <span className="tabular-nums leading-none">
+                    <AnimatedCounter value={stat.value} />
+                  </span>
+                )}
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-2">{stat.label}</h3>
               <p className="text-sm text-muted-foreground">{stat.description}</p>
@@ -252,8 +270,8 @@ export function StatsSection() {
               {/* Image Container with Controls */}
               <div className="w-full md:w-2/5 relative overflow-hidden group h-56 sm:h-64 md:h-auto md:min-h-[400px] flex-shrink-0">
                 <img
-                  src={leadershipMessages[currentIndex].image}
-                  alt={leadershipMessages[currentIndex].name}
+                  src={leadershipMessagesWithImages[currentIndex].image}
+                  alt={leadershipMessagesWithImages[currentIndex].name}
                   className="block w-full h-full object-cover"
                 />
 
@@ -277,16 +295,16 @@ export function StatsSection() {
               {/* Text Content Container */}
               <div className="w-full md:w-3/5 p-6 md:p-8 flex flex-col justify-center flex-1">
                 <h3 className="text-xl font-bold text-green-600 mb-2">
-                  {leadershipMessages[currentIndex].role}
+                  {leadershipMessagesWithImages[currentIndex].role}
                 </h3>
                 <h4 className="text-2xl font-bold text-green-500 mb-6">
-                  {leadershipMessages[currentIndex].name}
+                  {leadershipMessagesWithImages[currentIndex].name}
                 </h4>
 
 
                 <div className="max-h-72 sm:max-h-80 md:max-h-none overflow-y-auto md:overflow-visible pr-1">
                   <p className="text-gray-700 leading-relaxed text-sm">
-                    {leadershipMessages[currentIndex].description}
+                    {leadershipMessagesWithImages[currentIndex].description}
                   </p>
                 </div>
               </div>

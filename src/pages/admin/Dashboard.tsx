@@ -2,7 +2,7 @@ import { useState, useEffect, ChangeEvent } from "react";
 import { Link, useLocation, Routes, Route, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Users, FileText, MessageSquare, BarChart3, Settings,
-  Menu, X, Bell, Search, ChevronDown, Home, Info, Folder, Newspaper, Download, Mail, BookOpen, Image as ImageIcon, LogOut, PanelBottom,
+  Menu, X, Bell, Search, ChevronDown, Home, Info, Folder, Newspaper, Download, Mail, BookOpen, Image as ImageIcon, LogOut, PanelBottom, Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,8 +17,10 @@ import Contacts from "./Contacts";
 import Training from "./Training.tsx";
 import AddImages from "./AddImages";
 import SettingsPage from "./Settings";
+import SendEmail from "./SendEmail";
 import FooterSettings from "./FooterSettings";
 import Advertisement from "./Advertisement";
+import RTI from "./RTI";
 import peimaLogo from "../../assets/peima logo.png";
 
 const sidebarItems = [
@@ -29,9 +31,11 @@ const sidebarItems = [
   { name: "Add News", icon: Newspaper, path: "/admin/news" },
   { name: "Add Downloads", icon: Download, path: "/admin/downloads" },
   { name: "Quick Links", icon: BookOpen, path: "/admin/training" },
+  { name: "RTI", icon: FileText, path: "/admin/rti" },
   { name: "Advertisement", icon: FileText, path: "/admin/advertisement" },
   { name: "Contacts", icon: Mail, path: "/admin/contacts" },
   { name: "Legal Pages", icon: PanelBottom, path: "/admin/footer" },
+  { name: "Send Email", icon: Send, path: "/admin/send-email" },
   { name: "Setting", icon: Settings, path: "/admin/setting" },
 ];
 
@@ -305,8 +309,10 @@ export default function AdminDashboard() {
             <Route path="/contacts" element={<Contacts />} />
             <Route path="/footer" element={<FooterSettings />} />
             <Route path="/training" element={<Training />} />
+            <Route path="/rti" element={<RTI />} />
             <Route path="/advertisement" element={<Advertisement />} />
             <Route path="/add-images" element={<AddImages />} />
+            <Route path="/send-email" element={<SendEmail />} />
             <Route path="/setting" element={<SettingsPage />} />
           </Routes>
         </main>

@@ -1,39 +1,62 @@
 import { useState, useEffect } from "react";
 import {
-  Save, Trash2, Edit, Plus, FileText, MoreVertical,
+  Save,
+  Trash2,
+  Edit,
+  Plus,
+  FileText,
+  MoreVertical,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
+interface Category {
+  _id: string;
+  title: string;
+  imageUrl: string;
+}
+
+interface AdvertisementItem {
+  _id: string;
+  title: string;
+  description: string;
+  fileUrl: string;
+  categoryId?: string;
+  category: string;
+  openingDate: string;
+  closingDate: string;
+}
+
 export default function Advertisement() {
-  const [advertisements, setAdvertisements] = useState([]);
-  const [activeMenuAdvertisementId, setActiveMenuAdvertisementId] = useState(null);
+  const [advertisements, setAdvertisements] = useState<AdvertisementItem[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [activeMenuAdvertisementId, setActiveMenuAdvertisementId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [editingAdvertisement, setEditingAdvertisement] = useState(null);
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
+  const [editingAdvertisement, setEditingAdvertisement] = useState<AdvertisementItem | null>(null);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     fileUrl: '',
+    categoryId: '',
     category: '',
     openingDate: '',
     closingDate: ''
   });
+  const [categoryForm, setCategoryForm] = useState({ title: '', imageUrl: '' });
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState('');
+  const [categoryUploading, setCategoryUploading] = useState(false);
+  const [categoryUploadMessage, setCategoryUploadMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  const categories = [
-    'Jobs',
-    'Tenders',
-    'Reallocation',
-    'Miscellaneous'
-  ];
-
   useEffect(() => {
     fetchAdvertisements();
+    fetchCategories();
   }, []);
 
   const fetchAdvertisements = async () => {
@@ -47,7 +70,18 @@ export default function Advertisement() {
     }
   };
 
-  const handleInputChange = (e) => {
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/categories`);
+      const data = await response.json();
+      setCategories(data);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      setMessage('Error fetching advertisement categories');
+    }
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -55,7 +89,12 @@ export default function Advertisement() {
     }));
   };
 
-  const handleFileUpload = async (e) => {
+  const handleCategoryInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setCategoryForm(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
 
@@ -75,27 +114,56 @@ export default function Advertisement() {
         const errorData = await response.json();
         throw new Error(errorData.message || 'Upload failed');
       }
-      
-      const result = await response.json();
 
+      const result = await response.json();
       setFormData(prev => ({
         ...prev,
         fileUrl: result.url
       }));
-
       setUploadMessage('Upload successful!');
     } catch (error) {
       console.error('Upload error:', error);
-      setUploadMessage(error.message || 'Upload failed. Please try again.');
+      setUploadMessage((error as Error).message || 'Upload failed. Please try again.');
     } finally {
       setUploading(false);
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleCategoryImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+
+    setCategoryUploadMessage('Uploading...');
+    setCategoryUploading(true);
+
+    try {
+      const data = new FormData();
+      data.append('file', selectedFile);
+
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+        method: 'POST',
+        body: data,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Upload failed');
+      }
+
+      const result = await response.json();
+      setCategoryForm(prev => ({ ...prev, imageUrl: result.url }));
+      setCategoryUploadMessage('Category image uploaded successfully!');
+    } catch (error) {
+      console.error('Category upload error:', error);
+      setCategoryUploadMessage((error as Error).message || 'Upload failed. Please try again.');
+    } finally {
+      setCategoryUploading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
-    // Validation
+
     if (!formData.title.trim()) {
       setMessage('Please enter title.');
       return;
@@ -104,19 +172,18 @@ export default function Advertisement() {
       setMessage('Please upload a file.');
       return;
     }
-    if (!formData.category.trim()) {
+    if (!formData.categoryId.trim()) {
       setMessage('Please select a category.');
       return;
     }
-    
+
     setLoading(true);
     setMessage("");
 
     try {
-      const url = editingAdvertisement 
+      const url = editingAdvertisement
         ? `${globalThis.apiBaseUrl}/api/advertisements/${editingAdvertisement._id}`
         : `${globalThis.apiBaseUrl}/api/advertisements`;
-      
       const method = editingAdvertisement ? 'PUT' : 'POST';
 
       const response = await fetch(url, {
@@ -129,7 +196,7 @@ export default function Advertisement() {
 
       if (response.ok) {
         setMessage(editingAdvertisement ? 'Advertisement updated successfully!' : 'Advertisement added successfully!');
-        setFormData({ title: '', description: '', fileUrl: '', category: '', openingDate: '', closingDate: '' });
+        setFormData({ title: '', description: '', fileUrl: '', categoryId: '', category: '', openingDate: '', closingDate: '' });
         setEditingAdvertisement(null);
         setShowForm(false);
         fetchAdvertisements();
@@ -144,20 +211,65 @@ export default function Advertisement() {
     }
   };
 
-  const handleEdit = (advertisement) => {
+  const handleCategorySubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!categoryForm.title.trim()) {
+      setMessage('Please enter a category title.');
+      return;
+    }
+    if (!categoryForm.imageUrl.trim()) {
+      setMessage('Please upload a category image.');
+      return;
+    }
+
+    setLoading(true);
+    setMessage("");
+
+    try {
+      const response = await fetch(
+        editingCategory
+          ? `${globalThis.apiBaseUrl}/api/categories/${editingCategory._id}`
+          : `${globalThis.apiBaseUrl}/api/categories`,
+        {
+        method: editingCategory ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(categoryForm),
+      });
+
+      if (response.ok) {
+        setMessage(editingCategory ? 'Category updated successfully!' : 'Category created successfully!');
+        setCategoryForm({ title: '', imageUrl: '' });
+        setShowCategoryForm(false);
+        setEditingCategory(null);
+        fetchCategories();
+      } else {
+        setMessage('Error creating category');
+      }
+    } catch (error) {
+      console.error('Error creating category:', error);
+      setMessage('Error creating category');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEdit = (advertisement: AdvertisementItem) => {
     setEditingAdvertisement(advertisement);
     setFormData({
       title: advertisement.title,
       description: advertisement.description,
       fileUrl: advertisement.fileUrl,
+      categoryId: advertisement.categoryId || '',
       category: advertisement.category,
       openingDate: advertisement.openingDate ? new Date(advertisement.openingDate).toISOString().split('T')[0] : '',
       closingDate: advertisement.closingDate ? new Date(advertisement.closingDate).toISOString().split('T')[0] : ''
     });
     setShowForm(true);
+    setShowCategoryForm(false);
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this advertisement?')) return;
 
     try {
@@ -177,11 +289,57 @@ export default function Advertisement() {
     }
   };
 
+  const handleCategoryDelete = async (id: string) => {
+    if (!window.confirm('Delete this category and unlink any associated advertisements?')) return;
+
+    try {
+      const response = await fetch(`${globalThis.apiBaseUrl}/api/categories/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setMessage('Category deleted successfully!');
+        if (editingCategory?._id === id) {
+          setEditingCategory(null);
+          setCategoryForm({ title: '', imageUrl: '' });
+          setShowCategoryForm(false);
+        }
+        fetchCategories();
+        fetchAdvertisements();
+      } else {
+        setMessage('Error deleting category');
+      }
+    } catch (error) {
+      console.error('Error deleting category:', error);
+      setMessage('Error deleting category');
+    }
+  };
+
   const handleCancel = () => {
     setShowForm(false);
     setEditingAdvertisement(null);
-    setFormData({ title: '', description: '', fileUrl: '', category: '', openingDate: '', closingDate: '' });
+    setFormData({ title: '', description: '', fileUrl: '', categoryId: '', category: '', openingDate: '', closingDate: '' });
     setUploadMessage('');
+  };
+
+  const handleCategoryEdit = (category: Category) => {
+    setEditingCategory(category);
+    setCategoryForm({
+      title: category.title || '',
+      imageUrl: category.imageUrl || '',
+    });
+    setShowCategoryForm(true);
+    setShowForm(false);
+    setCategoryUploadMessage('');
+  };
+
+  const handleCategorySelect = (category: Category) => {
+    setFormData(prev => ({
+      ...prev,
+      categoryId: category._id,
+      category: category.title,
+    }));
+    setShowCategoryDropdown(false);
   };
 
   return (
@@ -191,6 +349,127 @@ export default function Advertisement() {
           {message}
         </div>
       )}
+
+      <div className="flex flex-wrap gap-3 items-center justify-between mb-6">
+        <div className="flex flex-wrap gap-3">
+          <Button
+            onClick={() => {
+              setShowForm(true);
+              setShowCategoryForm(false);
+            }}
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Add Advertisement
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setEditingCategory(null);
+              setCategoryForm({ title: '', imageUrl: '' });
+              setShowCategoryForm(prev => !prev);
+              setShowForm(false);
+            }}
+          >
+            <FileText className="mr-2 h-4 w-4" />
+            Add Category
+          </Button>
+        </div>
+        <span className="text-sm text-gray-500">
+          {categories.length > 0
+            ? `${categories.length} categories available`
+            : 'No categories created yet'}
+        </span>
+      </div>
+
+      {showCategoryForm && (
+        <div className="bg-white rounded-lg shadow p-6 mb-6">
+          <h3 className="text-lg font-semibold mb-4">
+            {editingCategory ? 'Edit Advertisement Category' : 'Create New Advertisement Category'}
+          </h3>
+          <form onSubmit={handleCategorySubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Category Title</label>
+              <Input
+                name="title"
+                value={categoryForm.title}
+                onChange={handleCategoryInputChange}
+                placeholder="e.g. Jobs, Tenders"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Category Image</label>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={handleCategoryImageUpload}
+              />
+              {categoryUploading && <p className="text-sm mt-1 text-blue-600">Uploading image…</p>}
+              {categoryUploadMessage && <p className="text-sm mt-1 text-gray-600">{categoryUploadMessage}</p>}
+            </div>
+            <div className="flex gap-3">
+              <Button type="submit" className="bg-green-600 hover:bg-green-700 text-white">
+                {editingCategory ? 'Update Category' : 'Save Category'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setShowCategoryForm(false);
+                  setEditingCategory(null);
+                  setCategoryForm({ title: '', imageUrl: '' });
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className="bg-white rounded-lg shadow p-6 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-4 mb-4">
+          <h3 className="text-lg font-semibold">Advertisement Categories</h3>
+          {categories.length === 0 ? null : (
+            <span className="text-sm text-gray-500">Manage the categories used for advertisements.</span>
+          )}
+        </div>
+        {categories.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
+            No categories added yet. Use "Add Category" to create a category and attach advertisements to it.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {categories.map((category) => (
+              <div key={category._id} className="relative overflow-hidden rounded-3xl border border-gray-200 shadow-sm">
+                <img src={category.imageUrl} alt={category.title} className="h-44 w-full object-cover" />
+                <div className="p-4 bg-white">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <h4 className="text-base font-semibold text-gray-900">{category.title}</h4>
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleCategoryEdit(category)}
+                        className="text-blue-600 hover:text-blue-700"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCategoryDelete(category._id)}
+                        className="text-red-500 hover:text-red-600"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-sm text-gray-500 line-clamp-2">Category images help your frontend block display.</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {showForm && (
         <div className="bg-white rounded-lg shadow p-6 mb-6">
@@ -229,15 +508,12 @@ export default function Advertisement() {
                     <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
                       {categories.map((category) => (
                         <button
-                          key={category}
+                          key={category._id}
                           type="button"
-                          onClick={() => {
-                            setFormData(prev => ({ ...prev, category }));
-                            setShowCategoryDropdown(false);
-                          }}
+                          onClick={() => handleCategorySelect(category)}
                           className="block w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
                         >
-                          {category}
+                          {category.title}
                         </button>
                       ))}
                     </div>
@@ -316,13 +592,7 @@ export default function Advertisement() {
       <div className="bg-white rounded-lg shadow p-6">
         <div className="border-b border-gray-200 mb-6 flex justify-between items-center">
           <h3 className="text-lg font-semibold pb-4">All Advertisements</h3>
-          <Button
-            onClick={() => setShowForm(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Add Advertisement
-          </Button>
+          <span className="text-sm text-gray-500">You can edit or delete any existing advertisement here.</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {advertisements.length === 0 ? (
@@ -363,15 +633,15 @@ export default function Advertisement() {
                     )}
                   </div>
                 </div>
-                
+
                 <h4 className="text-lg font-bold text-gray-900 mb-2 line-clamp-1">
                   {advertisement.title}
                 </h4>
-                
+
                 <p className="text-gray-600 text-sm mb-3 line-clamp-2">
                   {advertisement.description}
                 </p>
-                
+
                 <div className="flex items-center gap-3 text-xs text-gray-500 mb-3 py-2 border-t border-b border-gray-100">
                   <div className="flex items-center gap-1">
                     <span>📅</span>

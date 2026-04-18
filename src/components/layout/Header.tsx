@@ -14,6 +14,7 @@ import {
   Newspaper,
   Download,
   Phone,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +40,11 @@ const navItems = [
     name: "Quick Links",
     path: "/training",
     icon: Link2
+  },
+  {
+    name: "RTI",
+    path: "/rti",
+    icon: FileText
   },
 ];
 
@@ -151,19 +157,22 @@ export function Header() {
         className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled ? "glass shadow-peima-md py-2" : "bg-white py-2"
           }`}
       >
-        <div className="w-full px-4 lg:px-8">
-          <div className="flex items-center justify-between gap-4">
+        <div className="w-full px-2 lg:px-4">
+          <div className="flex items-center justify-between gap-2 lg:gap-4">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-3">
-              <img src={peimaLogo} alt="PEIMA Logo" className="h-16 w-auto object-contain rounded-full" />
+            <Link to="/" className="flex items-center gap-2 flex-shrink-0">
+              <img src={peimaLogo} alt="PEIMA Logo" className="h-14 w-auto object-contain rounded-full" />
               <div className="hidden sm:block">
-                <h1 className="text-3xl font-bold text-primary leading-tight">PEIMA</h1>
-                <p className="text-xs sm:text-sm font-medium text-primary/80 leading-none tracking-wide">Punjab Education Initiative Management Authority</p>
+                <h1 className="text-2xl lg:text-3xl font-bold text-primary leading-tight">PEIMA</h1>
+                <div className="hidden md:block">
+                  <p className="text-xs font-medium text-primary/80 leading-none tracking-wide">Punjab Education Initiative</p>
+                  <p className="text-xs font-medium text-primary/80 leading-none tracking-wide">Management Authority</p>
+                </div>
               </div>
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-2 ml-8">
+            <nav className="hidden lg:flex items-center gap-1 ml-4">
               {navItems.map((item) => (
                 <div
                   key={item.name}
@@ -194,11 +203,11 @@ export function Header() {
                 <Search className="h-5 w-5" />
               </Button> */}
 
-              <Link to="/admin">
+              <a href="https://peima-sis.punjab.gov.pk/login" target="_blank" rel="noopener noreferrer">
                 <Button className="hidden sm:flex bg-gradient-to-r from-peima-gold to-peima-gold-dark text-primary font-semibold hover:shadow-peima-gold transition-all">
-                  Admin Portal
+                  PEIMA SIS
                 </Button>
-              </Link>
+              </a>
 
               {/* Mobile Menu Button */}
               <Button
@@ -308,11 +317,11 @@ export function Header() {
                   {item.name}
                 </Link>
               ))}
-                <Link to="/admin">
+                <a href="https://peima-sis.punjab.gov.pk/login" target="_blank" rel="noopener noreferrer" className="w-full">
                   <Button className="w-full mt-4 bg-gradient-to-r from-peima-gold to-peima-gold-dark text-primary font-semibold">
-                    Admin Portal
+                    PEIMA SIS
                   </Button>
-                </Link>
+                </a>
               </nav>
             </motion.div>
           )}
