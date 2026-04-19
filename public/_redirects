@@ -1,0 +1,2 @@
+# SPA: serve index.html for all routes so /admin etc. work on refresh/direct URL
+/*    /index.html   200
