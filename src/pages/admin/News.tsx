@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect } from "react";
 import {
   Menu, X, Bell, Search, Folder, LogOut, Save, Trash2, Edit, Plus, MoreVertical, Calendar, Clock, Eye, ArrowRight,
@@ -28,7 +29,7 @@ export default function News() {
 
   const fetchNews = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/news`);
+      const response = await fetch(`${API_BASE_URL}/api/news`);
       const data = await response.json();
       setNews(data);
     } catch (error) {
@@ -56,7 +57,7 @@ export default function News() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -81,8 +82,8 @@ export default function News() {
 
     try {
       const url = editingNews 
-        ? `${globalThis.apiBaseUrl}/api/news/${editingNews._id}`
-        : `${globalThis.apiBaseUrl}/api/news`;
+        ? `${API_BASE_URL}/api/news/${editingNews._id}`
+        : `${API_BASE_URL}/api/news`;
       
       const method = editingNews ? 'PUT' : 'POST';
 
@@ -126,7 +127,7 @@ export default function News() {
     if (!window.confirm('Are you sure you want to delete this news?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/news/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/news/${id}`, {
         method: 'DELETE',
       });
 
@@ -166,7 +167,7 @@ export default function News() {
   const handleCardClick = async (newsItem) => {
     try {
       // Increment views in database
-      await fetch(`${globalThis.apiBaseUrl}/api/news/${newsItem._id}/views`, {
+      await fetch(`${API_BASE_URL}/api/news/${newsItem._id}/views`, {
         method: 'POST',
       });
       

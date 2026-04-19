@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -55,7 +56,7 @@ export default function Advertisement() {
 
   const fetchAdvertisements = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/advertisements`);
+      const response = await fetch(`${API_BASE_URL}/api/advertisements`);
       if (response.ok) {
         const data = await response.json();
         setAdvertisements(data);
@@ -69,7 +70,7 @@ export default function Advertisement() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/categories`);
+      const response = await fetch(`${API_BASE_URL}/api/categories`);
       if (response.ok) {
         const data = await response.json();
         setCategories(data);
@@ -86,7 +87,7 @@ export default function Advertisement() {
         return;
       }
 
-      const proxyUrl = `${globalThis.apiBaseUrl}/api/advertisements/${advertisement._id}/proxy`;
+      const proxyUrl = `${API_BASE_URL}/api/advertisements/${advertisement._id}/proxy`;
 
       if (isDownload) {
         const link = document.createElement('a');

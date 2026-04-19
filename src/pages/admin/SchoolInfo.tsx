@@ -1,7 +1,6 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect, ChangeEvent } from "react";
-import {
-  Menu, X, Bell, Search, LogOut, Save, Eye, EyeOff,
-} from "lucide-react";
+import { Save, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -26,7 +25,7 @@ export default function SchoolInfo() {
 
   const fetchSchoolInfo = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
+      const response = await fetch(`${API_BASE_URL}/api/school-info`);
       const data = await response.json();
       setSchoolData({
         totalSchools: data.totalSchools ?? '',
@@ -44,7 +43,7 @@ export default function SchoolInfo() {
       const token = localStorage.getItem('adminToken');
       if (!token) return;
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/admin/me`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/me`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -75,7 +74,7 @@ export default function SchoolInfo() {
     setMessage("");
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/school-info`, {
+      const response = await fetch(`${API_BASE_URL}/api/school-info`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -118,7 +117,7 @@ export default function SchoolInfo() {
         return;
       }
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/admin/update`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/update`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

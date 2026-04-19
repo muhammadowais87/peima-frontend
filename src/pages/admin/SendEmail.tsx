@@ -3,6 +3,7 @@ import { Send, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface SubscriberRow {
   _id: string;
@@ -32,7 +33,7 @@ export default function SendEmail() {
     setLoading(true);
     setBanner(null);
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/subscribers`, {
+      const response = await fetch(`${API_BASE_URL}/api/subscribers`, {
         headers: authHeaders(),
       });
       if (!response.ok) {
@@ -77,7 +78,7 @@ export default function SendEmail() {
     setSending(true);
     setBanner(null);
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/subscribers/send-all`, {
+      const response = await fetch(`${API_BASE_URL}/api/subscribers/send-all`, {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({

@@ -3,6 +3,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { Check, Target, Eye, Award, Users, Building, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
 import trainingWorkshop from "@/assets/training-workshop.jpg";
 import { useState, useEffect } from "react";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 const objectives = [
   "Design, implement and manage reformatory initiatives in the education sector",
@@ -32,7 +33,7 @@ export default function About() {
 
   const fetchSchoolInfo = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
+      const response = await fetch(`${API_BASE_URL}/api/school-info`);
       if (response.ok) {
         const data = await response.json();
         setSchoolInfo({
@@ -49,7 +50,7 @@ export default function About() {
 
   const fetchImages = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/images`);
+      const response = await fetch(`${API_BASE_URL}/api/images`);
       if (response.ok) {
         const data = await response.json();
         setImages(data);

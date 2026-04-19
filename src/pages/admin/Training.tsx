@@ -3,6 +3,7 @@ import { Plus, ExternalLink, Link2, Globe, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface QuickLinkItem {
   _id: string;
@@ -30,7 +31,7 @@ export default function Training() {
 
   const fetchQuickLinks = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links`);
+      const response = await fetch(`${API_BASE_URL}/api/quick-links`);
       const data = response.ok ? await response.json() : [];
       setLinks(data);
     } catch (error) {
@@ -53,7 +54,7 @@ export default function Training() {
     setMessage("");
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links`, {
+      const response = await fetch(`${API_BASE_URL}/api/quick-links`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -87,7 +88,7 @@ export default function Training() {
     if (!window.confirm("Are you sure you want to delete this quick link?")) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/quick-links/${id}`, {
         method: "DELETE",
       });
 

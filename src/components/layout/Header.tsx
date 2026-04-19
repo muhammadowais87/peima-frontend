@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -85,9 +86,9 @@ export function Header() {
       // Existing API does not expose /search endpoints; fetch lists and filter client-side.
       // Use allSettled so one failed endpoint does not break the whole search experience.
       const [newsResult, projectsResult, downloadsResult] = await Promise.allSettled([
-        fetch(`${globalThis.apiBaseUrl}/api/news`),
-        fetch(`${globalThis.apiBaseUrl}/api/projects`),
-        fetch(`${globalThis.apiBaseUrl}/api/downloads`),
+        fetch(`${API_BASE_URL}/api/news`),
+        fetch(`${API_BASE_URL}/api/projects`),
+        fetch(`${API_BASE_URL}/api/downloads`),
       ]);
 
       const readJsonIfOk = async (result) => {

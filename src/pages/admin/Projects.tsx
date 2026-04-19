@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect } from "react";
 import {
   Menu, X, Bell, Search, Folder, LogOut, Save, Trash2, Edit, Plus, MoreVertical,
@@ -29,7 +30,7 @@ export default function Projects() {
 
   const fetchProjects = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/projects`);
+      const response = await fetch(`${API_BASE_URL}/api/projects`);
       const data = await response.json();
       setProjects(data);
     } catch (error) {
@@ -57,7 +58,7 @@ export default function Projects() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -95,8 +96,8 @@ export default function Projects() {
 
     try {
       const url = editingProject 
-        ? `${globalThis.apiBaseUrl}/api/projects/${editingProject._id}`
-        : `${globalThis.apiBaseUrl}/api/projects`;
+        ? `${API_BASE_URL}/api/projects/${editingProject._id}`
+        : `${API_BASE_URL}/api/projects`;
       
       const method = editingProject ? 'PUT' : 'POST';
 
@@ -147,7 +148,7 @@ export default function Projects() {
     if (!window.confirm('Are you sure you want to delete this project?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/projects/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/projects/${id}`, {
         method: 'DELETE',
       });
 

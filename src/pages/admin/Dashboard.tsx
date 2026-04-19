@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect, ChangeEvent } from "react";
 import { Link, useLocation, Routes, Route, useNavigate } from "react-router-dom";
 import {
@@ -65,7 +66,7 @@ export default function AdminDashboard() {
 
     const verifyToken = async () => {
       try {
-        const response = await fetch(`${globalThis.apiBaseUrl}/api/admin/me`, {
+        const response = await fetch(`${API_BASE_URL}/api/admin/me`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -102,7 +103,7 @@ export default function AdminDashboard() {
 
   const fetchSchoolStats = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
+      const response = await fetch(`${API_BASE_URL}/api/school-info`);
       const data = await response.json();
       
       setStatsCards([
@@ -129,7 +130,7 @@ export default function AdminDashboard() {
     setLoginError('');
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/admin/login`, {
+      const response = await fetch(`${API_BASE_URL}/api/admin/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

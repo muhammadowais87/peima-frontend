@@ -5,6 +5,7 @@ import { Calendar, Eye, Search, Clock, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface NewsItem {
   _id: string;
@@ -29,7 +30,7 @@ export default function News() {
 
   const fetchNews = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/news`);
+      const response = await fetch(`${API_BASE_URL}/api/news`);
       if (!response.ok) throw new Error('Failed to fetch news');
       const data = await response.json();
       setNewsItems(data);

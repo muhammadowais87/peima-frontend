@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FileText, Download, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface RTIData {
   _id: string;
@@ -22,7 +23,7 @@ export default function RTI() {
 
   const fetchRTI = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/rti/main/entry`);
+      const response = await fetch(`${API_BASE_URL}/api/rti/main/entry`);
       if (response.ok) {
         const data = await response.json();
         setRtiData(data);

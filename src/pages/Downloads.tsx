@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { Calendar, FileText, Download, Search, Eye, ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface Download {
   _id: string;
@@ -38,7 +39,7 @@ export default function Downloads() {
 
   const fetchDownloads = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/downloads`);
+      const response = await fetch(`${API_BASE_URL}/api/downloads`);
       if (response.ok) {
         const data = await response.json();
         setDownloads(data);
@@ -52,7 +53,7 @@ export default function Downloads() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/download-categories`);
+      const response = await fetch(`${API_BASE_URL}/api/download-categories`);
       if (response.ok) {
         const data = await response.json();
         setCategories(Array.isArray(data) ? data : []);
@@ -70,7 +71,7 @@ export default function Downloads() {
       }
 
       // Use backend proxy endpoint to download file
-      const proxyUrl = `${globalThis.apiBaseUrl}/api/downloads/${download._id}/proxy`;
+      const proxyUrl = `${API_BASE_URL}/api/downloads/${download._id}/proxy`;
       
       // Create download link using proxy endpoint
       const link = document.createElement('a');

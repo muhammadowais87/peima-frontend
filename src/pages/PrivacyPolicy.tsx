@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, Eye, Lock, Shield, UserCheck } from "lucide-react";
 import { DEFAULT_PRIVACY_POLICY_CONTENT } from "@/lib/legalDefaults";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface LegalSection {
   heading: string;
@@ -80,7 +81,7 @@ export default function PrivacyPolicy() {
 
   const fetchPrivacyPolicy = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
+      const response = await fetch(`${API_BASE_URL}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         if (data?.privacyPolicyContent) {

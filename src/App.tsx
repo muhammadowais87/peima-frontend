@@ -19,6 +19,7 @@ import TermsOfUse from "./pages/TermsOfUse";
 import AdminDashboard from "./pages/admin/Dashboard";
 import NotFound from "./pages/NotFound";
 import peimaLogo from "./assets/peima logo.png";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 const queryClient = new QueryClient();
 
@@ -47,7 +48,7 @@ function StartupModal() {
 
   const fetchStartupModal = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/home-modals/active`);
+      const response = await fetch(`${API_BASE_URL}/api/home-modals/active`);
       if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data) && data.length > 0) {
@@ -65,7 +66,7 @@ function StartupModal() {
 
   const fetchStartupModalSettings = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
+      const response = await fetch(`${API_BASE_URL}/api/settings`);
       if (!response.ok) return;
 
       const data = await response.json();

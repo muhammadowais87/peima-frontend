@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect } from "react";
 import {
   Save,
@@ -61,7 +62,7 @@ export default function Advertisement() {
 
   const fetchAdvertisements = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/advertisements`);
+      const response = await fetch(`${API_BASE_URL}/api/advertisements`);
       const data = await response.json();
       setAdvertisements(data);
     } catch (error) {
@@ -72,7 +73,7 @@ export default function Advertisement() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/categories`);
+      const response = await fetch(`${API_BASE_URL}/api/categories`);
       const data = await response.json();
       setCategories(data);
     } catch (error) {
@@ -105,7 +106,7 @@ export default function Advertisement() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -140,7 +141,7 @@ export default function Advertisement() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -182,8 +183,8 @@ export default function Advertisement() {
 
     try {
       const url = editingAdvertisement
-        ? `${globalThis.apiBaseUrl}/api/advertisements/${editingAdvertisement._id}`
-        : `${globalThis.apiBaseUrl}/api/advertisements`;
+        ? `${API_BASE_URL}/api/advertisements/${editingAdvertisement._id}`
+        : `${API_BASE_URL}/api/advertisements`;
       const method = editingAdvertisement ? 'PUT' : 'POST';
 
       const response = await fetch(url, {
@@ -229,8 +230,8 @@ export default function Advertisement() {
     try {
       const response = await fetch(
         editingCategory
-          ? `${globalThis.apiBaseUrl}/api/categories/${editingCategory._id}`
-          : `${globalThis.apiBaseUrl}/api/categories`,
+          ? `${API_BASE_URL}/api/categories/${editingCategory._id}`
+          : `${API_BASE_URL}/api/categories`,
         {
         method: editingCategory ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -273,7 +274,7 @@ export default function Advertisement() {
     if (!window.confirm('Are you sure you want to delete this advertisement?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/advertisements/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/advertisements/${id}`, {
         method: 'DELETE',
       });
 
@@ -293,7 +294,7 @@ export default function Advertisement() {
     if (!window.confirm('Delete this category and unlink any associated advertisements?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/categories/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/categories/${id}`, {
         method: 'DELETE',
       });
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, CheckCircle, FileText, Users } from "lucide-react";
 import { DEFAULT_TERMS_OF_USE_CONTENT } from "@/lib/legalDefaults";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface LegalSection {
   heading?: string;
@@ -98,7 +99,7 @@ export default function TermsOfUse() {
 
   const fetchTermsOfUse = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
+      const response = await fetch(`${API_BASE_URL}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         if (data?.termsOfUseContent) {

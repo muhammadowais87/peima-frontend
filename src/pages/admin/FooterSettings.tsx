@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { DEFAULT_PRIVACY_POLICY_CONTENT, DEFAULT_TERMS_OF_USE_CONTENT } from "@/lib/legalDefaults";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface FooterSettingsData {
   privacyPolicyContent: string;
@@ -24,7 +25,7 @@ export default function FooterSettings() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
+      const response = await fetch(`${API_BASE_URL}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         setSettings((prev) => ({
@@ -52,7 +53,7 @@ export default function FooterSettings() {
     setMessage("");
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`, {
+      const response = await fetch(`${API_BASE_URL}/api/settings`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

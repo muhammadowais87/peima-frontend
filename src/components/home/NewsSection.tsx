@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import studentsLearning from "@/assets/students-learning.jpg";
 import trainingWorkshop from "@/assets/training-workshop.jpg";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 export function NewsSection() {
   const ref = useRef(null);
@@ -20,7 +21,7 @@ export function NewsSection() {
 
   const fetchNews = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/news`);
+      const response = await fetch(`${API_BASE_URL}/api/news`);
       if (response.ok) {
         const data = await response.json();
         setNews(data.slice(0, 3)); // Show only 3 news items
@@ -32,7 +33,7 @@ export function NewsSection() {
 
   const fetchAdvertisements = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/advertisements`);
+      const response = await fetch(`${API_BASE_URL}/api/advertisements`);
       if (response.ok) {
         const data = await response.json();
         setAdvertisements(data.slice(0, 5)); // Show only 3 advertisements

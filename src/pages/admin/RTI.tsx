@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface RTIItem {
   _id: string;
@@ -31,7 +32,7 @@ export default function RTI() {
 
   const fetchRTI = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/rti`);
+      const response = await fetch(`${API_BASE_URL}/api/rti`);
       const data = response.ok ? await response.json() : [];
       setRtiEntries(data);
       if (data.length > 0) {
@@ -67,8 +68,8 @@ export default function RTI() {
 
     try {
       const url = editingId
-        ? `${globalThis.apiBaseUrl}/api/rti/${editingId}`
-        : `${globalThis.apiBaseUrl}/api/rti`;
+        ? `${API_BASE_URL}/api/rti/${editingId}`
+        : `${API_BASE_URL}/api/rti`;
 
       const method = editingId ? "PUT" : "POST";
 
@@ -131,7 +132,7 @@ export default function RTI() {
       return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/rti/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/rti/${id}`, {
         method: "DELETE",
       });
 

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface DepartmentContact {
   _id: string;
@@ -57,7 +58,7 @@ export default function Contact() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
+      const response = await fetch(`${API_BASE_URL}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         setSettings(data);
@@ -69,7 +70,7 @@ export default function Contact() {
 
   const fetchDepartmentContacts = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/departments`);
+      const response = await fetch(`${API_BASE_URL}/api/contacts/departments`);
       if (response.ok) {
         const data = await response.json();
         setDepartmentContacts(data);
@@ -93,7 +94,7 @@ export default function Contact() {
     setMessage('');
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts`, {
+      const response = await fetch(`${API_BASE_URL}/api/contacts`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

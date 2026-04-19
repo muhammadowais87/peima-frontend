@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect } from "react";
 import {
   Menu, X, Bell, Search, LogOut, Save, Trash2, Edit, Plus, MoreVertical,
@@ -27,7 +28,7 @@ export default function AddImages() {
 
   const fetchImages = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/images`);
+      const response = await fetch(`${API_BASE_URL}/api/images`);
       const data = await response.json();
       setImages(data);
     } catch (error) {
@@ -55,7 +56,7 @@ export default function AddImages() {
       const form = new FormData();
       form.append('file', selectedFile);
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: form,
       });
@@ -115,8 +116,8 @@ export default function AddImages() {
 
     try {
       const url = editingImage 
-        ? `${globalThis.apiBaseUrl}/api/images/${editingImage._id}`
-        : `${globalThis.apiBaseUrl}/api/images`;
+        ? `${API_BASE_URL}/api/images/${editingImage._id}`
+        : `${API_BASE_URL}/api/images`;
       
       const method = editingImage ? 'PUT' : 'POST';
 
@@ -177,7 +178,7 @@ export default function AddImages() {
     if (!window.confirm('Are you sure you want to delete this image?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/images/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/images/${id}`, {
         method: 'DELETE',
       });
 

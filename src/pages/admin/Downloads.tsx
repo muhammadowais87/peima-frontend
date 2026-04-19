@@ -3,6 +3,7 @@ import { Search, Save, Trash2, Edit, Plus, FileText, Image as ImageIcon } from "
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 export default function Downloads() {
   const [downloads, setDownloads] = useState<any[]>([]);
@@ -39,7 +40,7 @@ export default function Downloads() {
 
   const fetchDownloads = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/downloads`);
+      const response = await fetch(`${API_BASE_URL}/api/downloads`);
       const data = await response.json();
       setDownloads(data);
     } catch (error) {
@@ -50,7 +51,7 @@ export default function Downloads() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/download-categories`);
+      const response = await fetch(`${API_BASE_URL}/api/download-categories`);
       const data = await response.json();
       setCategories(Array.isArray(data) ? data : []);
     } catch (error) {
@@ -86,7 +87,7 @@ export default function Downloads() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -142,7 +143,7 @@ export default function Downloads() {
       const data = new FormData();
       data.append('file', selectedFile);
 
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/upload`, {
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
         method: 'POST',
         body: data,
       });
@@ -181,8 +182,8 @@ export default function Downloads() {
 
     try {
       const url = editingDownload 
-        ? `${globalThis.apiBaseUrl}/api/downloads/${editingDownload._id}`
-        : `${globalThis.apiBaseUrl}/api/downloads`;
+        ? `${API_BASE_URL}/api/downloads/${editingDownload._id}`
+        : `${API_BASE_URL}/api/downloads`;
       
       const method = editingDownload ? 'PUT' : 'POST';
 
@@ -225,8 +226,8 @@ export default function Downloads() {
     try {
       const response = await fetch(
         editingCategory
-          ? `${globalThis.apiBaseUrl}/api/download-categories/${editingCategory._id}`
-          : `${globalThis.apiBaseUrl}/api/download-categories`,
+          ? `${API_BASE_URL}/api/download-categories/${editingCategory._id}`
+          : `${API_BASE_URL}/api/download-categories`,
         {
         method: editingCategory ? 'PUT' : 'POST',
         headers: {
@@ -271,7 +272,7 @@ export default function Downloads() {
     if (!window.confirm('Are you sure you want to delete this download?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/downloads/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/downloads/${id}`, {
         method: 'DELETE',
       });
 
@@ -317,7 +318,7 @@ export default function Downloads() {
     if (!window.confirm('Are you sure you want to delete this category?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/download-categories/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/download-categories/${id}`, {
         method: 'DELETE',
       });
       const result = await response.json();

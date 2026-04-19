@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { ExternalLink, Globe, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface QuickLink {
   _id: string;
@@ -23,7 +24,7 @@ export default function Training() {
 
   const fetchQuickLinks = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links`);
+      const response = await fetch(`${API_BASE_URL}/api/quick-links`);
       if (response.ok) {
         const data = await response.json();
         setQuickLinks(data);

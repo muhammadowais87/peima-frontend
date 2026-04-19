@@ -4,6 +4,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import { Calendar, Filter, Download, ArrowRight, ExternalLink, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface Project {
   _id: string;
@@ -32,7 +33,7 @@ export default function Projects() {
 
   const fetchProjects = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/projects`);
+      const response = await fetch(`${API_BASE_URL}/api/projects`);
       if (response.ok) {
         const data = await response.json();
         setProjects(data);
@@ -51,7 +52,7 @@ export default function Projects() {
         return;
       }
 
-      const proxyUrl = `${globalThis.apiBaseUrl}/api/projects/${project._id}/proxy`;
+      const proxyUrl = `${API_BASE_URL}/api/projects/${project._id}/proxy`;
       const link = document.createElement('a');
       link.href = proxyUrl;
       link.download = project.title || 'project';

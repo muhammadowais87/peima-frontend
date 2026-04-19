@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import {
@@ -71,7 +72,7 @@ export function Footer() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/settings`);
+      const response = await fetch(`${API_BASE_URL}/api/settings`);
       if (response.ok) {
         const data = await response.json();
         setSettings(data);
@@ -83,7 +84,7 @@ export function Footer() {
 
   const fetchQuickLinks = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/quick-links`);
+      const response = await fetch(`${API_BASE_URL}/api/quick-links`);
       if (response.ok) {
         const data = await response.json();
         setQuickLinks(Array.isArray(data) ? data : []);
@@ -107,7 +108,7 @@ export function Footer() {
     }
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/subscribers`, {
+      const response = await fetch(`${API_BASE_URL}/api/subscribers`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim() }),

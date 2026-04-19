@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight, Play, ChevronLeft } from "lucide-react";
@@ -35,7 +36,7 @@ export function HeroSection() {
 
   const fetchHeroStats = async () => {
     try {
-      const res = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
+      const res = await fetch(`${API_BASE_URL}/api/school-info`);
       if (!res.ok) throw new Error('Failed to fetch school info');
       const data = await res.json();
       setStats([

@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 const defaultStats = [
   {
@@ -102,7 +103,7 @@ export function StatsSection() {
 
   const fetchSchoolInfo = async () => {
     try {
-      const res = await fetch(`${globalThis.apiBaseUrl}/api/school-info`);
+      const res = await fetch(`${API_BASE_URL}/api/school-info`);
       if (!res.ok) throw new Error('Failed to fetch school info');
       const data = await res.json();
 
@@ -139,7 +140,7 @@ export function StatsSection() {
 
   const fetchLeadershipTeam = async () => {
     try {
-      const res = await fetch(`${globalThis.apiBaseUrl}/api/images`);
+      const res = await fetch(`${API_BASE_URL}/api/images`);
       if (!res.ok) throw new Error('Failed to fetch leadership team images');
       const data = await res.json();
       setLeadershipTeam(data);

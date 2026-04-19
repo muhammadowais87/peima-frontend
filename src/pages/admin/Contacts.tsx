@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect } from "react";
 import {
   Menu, X, Bell, Search, Folder, LogOut, User, Phone, MailIcon, FileText,
@@ -30,7 +31,7 @@ export default function Contacts() {
 
   const fetchContacts = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts`);
+      const response = await fetch(`${API_BASE_URL}/api/contacts`);
       const data = await response.json();
       setContacts(data);
     } catch (error) {
@@ -43,7 +44,7 @@ export default function Contacts() {
 
   const fetchDepartmentContacts = async () => {
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/departments`);
+      const response = await fetch(`${API_BASE_URL}/api/contacts/departments`);
       const data = response.ok ? await response.json() : [];
       setDepartmentContacts(data);
     } catch (error) {
@@ -67,7 +68,7 @@ export default function Contacts() {
     if (!window.confirm('Are you sure you want to delete this contact submission?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/contacts/${id}`, {
         method: 'DELETE',
       });
 
@@ -87,7 +88,7 @@ export default function Contacts() {
     if (!window.confirm('Are you sure you want to delete this department contact?')) return;
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/departments/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/api/contacts/departments/${id}`, {
         method: 'DELETE',
       });
 
@@ -117,7 +118,7 @@ export default function Contacts() {
     setMessage('');
 
     try {
-      const response = await fetch(`${globalThis.apiBaseUrl}/api/contacts/departments`, {
+      const response = await fetch(`${API_BASE_URL}/api/contacts/departments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
