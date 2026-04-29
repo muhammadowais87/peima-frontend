@@ -62,12 +62,33 @@ export function Footer() {
     mapUrl: 'https://maps.app.goo.gl/YM7AiMaCBXiEWifW6',
     footerDescription: 'Punjab Education Initiatives Management Authority (PEIMA) is dedicated to promoting free quality education in public sector schools through financial/technical assistance and implementation of reformatory initiatives.'
   });
+  const [logoUrl, setLogoUrl] = useState<string>(peimaLogo);
   const [email, setEmail] = useState('');
   const [quickLinks, setQuickLinks] = useState<QuickLinkData[]>([]);
 
   useEffect(() => {
     fetchSettings();
     fetchQuickLinks();
+    const onQuickLinksUpdate = () => fetchQuickLinks();
+    window.addEventListener("quickLinksUpdated", onQuickLinksUpdate);
+    const fetchLogo = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/school-info`);
+        if (!response.ok) return;
+        const data = await response.json();
+        setLogoUrl(data?.logoUrl || peimaLogo);
+      } catch (error) {
+        console.error("Error fetching footer logo:", error);
+      }
+    };
+    fetchLogo();
+
+    const onUpdate = () => fetchLogo();
+    window.addEventListener("schoolInfoUpdated", onUpdate);
+    return () => {
+      window.removeEventListener("quickLinksUpdated", onQuickLinksUpdate);
+      window.removeEventListener("schoolInfoUpdated", onUpdate);
+    };
   }, []);
 
   const fetchSettings = async () => {
@@ -160,7 +181,7 @@ export function Footer() {
           {/* About Section */}
           <div>
             <div className="flex items-center gap-3 mb-6">
-              <img src={peimaLogo} alt="PEIMA Logo" className="h-16 w-16 object-contain rounded-full bg-white/10 p-1" />
+              <img src={logoUrl} alt="PEIMA Logo" className="h-16 w-16 object-contain rounded-full bg-white/10 p-1" />
               <div>
                 <h3 className="text-lg font-bold">PEIMA</h3>
                 <p className="text-[10px] text-primary-foreground/80 leading-tight">Punjab Education Initiative Management Authority</p>

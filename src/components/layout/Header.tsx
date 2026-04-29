@@ -16,6 +16,7 @@ import {
   Download,
   Phone,
   FileText,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,9 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string>(peimaLogo);
+  const [quickLinks, setQuickLinks] = useState<any[]>([]);
+  const [quickLinksOpen, setQuickLinksOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -68,10 +72,46 @@ export function Header() {
   }, []);
 
   useEffect(() => {
+    const fetchQuickLinks = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/quick-links`);
+        if (!response.ok) return;
+        const data = await response.json();
+        setQuickLinks(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error("Error fetching quick links:", error);
+      }
+    };
+
+    fetchQuickLinks();
+    const onUpdate = () => fetchQuickLinks();
+    window.addEventListener("quickLinksUpdated", onUpdate);
+    return () => window.removeEventListener("quickLinksUpdated", onUpdate);
+  }, []);
+
+  useEffect(() => {
     setMobileMenuOpen(false);
     // Scroll to top when location changes
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [location]);
+
+  useEffect(() => {
+    const fetchLogo = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/school-info`);
+        if (!response.ok) return;
+        const data = await response.json();
+        setLogoUrl(data?.logoUrl || peimaLogo);
+      } catch (error) {
+        console.error("Error fetching logo:", error);
+      }
+    };
+
+    fetchLogo();
+    const onUpdate = () => fetchLogo();
+    window.addEventListener("schoolInfoUpdated", onUpdate);
+    return () => window.removeEventListener("schoolInfoUpdated", onUpdate);
+  }, []);
 
   const handleSearch = async (query) => {
     if (!query.trim()) {
@@ -162,7 +202,7 @@ export function Header() {
           <div className="flex items-center justify-between gap-2 lg:gap-4">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-              <img src={peimaLogo} alt="PEIMA Logo" className="h-14 w-auto object-contain rounded-full" />
+              <img src={logoUrl} alt="PEIMA Logo" className="h-14 w-auto object-contain rounded-full" />
               <div className="hidden sm:block">
                 <h1 className="text-2xl lg:text-3xl font-bold text-primary leading-tight">PEIMA</h1>
                 <div className="hidden md:block">
@@ -175,21 +215,83 @@ export function Header() {
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1 ml-4">
               {navItems.map((item) => (
-                <div
-                  key={item.name}
-                  className="relative group"
-                >
-                  <Link
-                    to={item.path}
-                    className={`flex flex-col items-center gap-1 px-2 py-2 text-sm font-medium rounded-lg transition-all duration-300 group-hover:text-peima-gold ${location.pathname === item.path
-                      ? "text-primary"
-                      : "text-foreground"
-                      }`}
+                item.name === "Quick Links" ? (
+                  <div
+                    key={item.name}
+                    className="relative group"
+                    onMouseEnter={() => setQuickLinksOpen(true)}
+                    onMouseLeave={() => setQuickLinksOpen(false)}
                   >
-                    <item.icon className="h-6 w-6" strokeWidth={1.5} />
-                    <span className="text-base font-semibold">{item.name}</span>
-                  </Link>
-                </div>
+                    <Link
+                      to={item.path}
+                      className={`flex flex-col items-center gap-1 px-2 py-2 text-sm font-medium rounded-lg transition-all duration-300 group-hover:text-peima-gold ${location.pathname === item.path
+                        ? "text-primary"
+                        : "text-foreground"
+                        }`}
+                    >
+                      <item.icon className="h-6 w-6" strokeWidth={1.5} />
+                      <span className="text-base font-semibold flex items-center gap-1">
+                        {item.name}
+                        <ChevronDown className={`h-4 w-4 transition-transform ${quickLinksOpen ? "rotate-180" : "rotate-0"}`} />
+                      </span>
+                    </Link>
+
+                    <AnimatePresence>
+                      {quickLinksOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.15 }}
+                          className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-64 bg-white rounded-lg shadow-lg border border-border z-50 overflow-hidden"
+                        >
+                          <div className="px-4 py-3 border-b border-border">
+                            <div className="text-sm font-semibold text-foreground">Quick Links</div>
+                            <div className="text-xs text-muted-foreground">External websites</div>
+                          </div>
+                          {quickLinks.length === 0 ? (
+                            <div className="px-4 py-4 text-sm text-muted-foreground">No links available.</div>
+                          ) : (
+                            <div className="p-3 space-y-2">
+                              {quickLinks.map((link) => (
+                                <a
+                                  key={link._id || link.url}
+                                  href={link.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="block"
+                                >
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className="w-full justify-start border-border hover:bg-secondary/50"
+                                  >
+                                    <ExternalLink className="h-4 w-4 mr-2 text-muted-foreground" />
+                                    <span className="truncate">{link.title}</span>
+                                  </Button>
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ) : (
+                  <div key={item.name} className="relative group">
+                    <Link
+                      to={item.path}
+                      className={`flex flex-col items-center gap-1 px-2 py-2 text-sm font-medium rounded-lg transition-all duration-300 group-hover:text-peima-gold ${location.pathname === item.path
+                        ? "text-primary"
+                        : "text-foreground"
+                        }`}
+                    >
+                      <item.icon className="h-6 w-6" strokeWidth={1.5} />
+                      <span className="text-base font-semibold">{item.name}</span>
+                    </Link>
+                  </div>
+                )
               ))}
             </nav>
 

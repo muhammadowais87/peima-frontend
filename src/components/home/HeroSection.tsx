@@ -12,14 +12,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-const heroImages = [
-  "/pic1.png",
-  "/pic2.png",
-  "/pic3.png",
-];
+const fallbackHeroImages = ["/pic1.png", "/pic2.png", "/pic3.png"];
 
 export function HeroSection() {
   const [currentImage, setCurrentImage] = useState(0);
+  const [heroImages, setHeroImages] = useState<string[]>(fallbackHeroImages);
   const [stats, setStats] = useState([
     { value: "4276", label: "Schools Managed" },
     { value: "590820", label: "Students Enrolled" },
@@ -28,17 +25,30 @@ export function HeroSection() {
   ]);
 
   useEffect(() => {
+    if (!heroImages.length) return;
     const timer = setInterval(() => {
       setCurrentImage((prev) => (prev + 1) % heroImages.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [heroImages.length]);
+
+  useEffect(() => {
+    if (!heroImages.length) {
+      setCurrentImage(0);
+      return;
+    }
+    setCurrentImage((prev) => prev % heroImages.length);
+  }, [heroImages]);
 
   const fetchHeroStats = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/school-info`);
       if (!res.ok) throw new Error('Failed to fetch school info');
       const data = await res.json();
+      const fetchedHeroImages = Array.isArray(data?.heroBackgroundImages)
+        ? data.heroBackgroundImages.map((img: any) => img?.url).filter(Boolean)
+        : [];
+      setHeroImages(fetchedHeroImages.length ? fetchedHeroImages : fallbackHeroImages);
       setStats([
         { value: `${Number(data.totalSchools ?? 4276).toLocaleString()}`, label: 'Schools Managed' },
         { value: `${Number(data.students ?? 590820).toLocaleString()}+`, label: 'Students Enrolled' },
@@ -59,10 +69,12 @@ export function HeroSection() {
   }, []);
 
   const nextSlide = () => {
+    if (!heroImages.length) return;
     setCurrentImage((prev) => (prev + 1) % heroImages.length);
   };
 
   const prevSlide = () => {
+    if (!heroImages.length) return;
     setCurrentImage((prev) => (prev - 1 + heroImages.length) % heroImages.length);
   };
 
@@ -70,16 +82,18 @@ export function HeroSection() {
     <section className="relative min-h-[80vh] flex items-center overflow-hidden group">
       <div className="absolute inset-0 z-0">
         <AnimatePresence mode="popLayout">
-          <motion.img
-            key={currentImage}
-            src={heroImages[currentImage]}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1 }}
-            alt="PEIMA Education"
-            className="absolute inset-0 w-full h-full object-cover object-center"
-          />
+          {heroImages.length > 0 && (
+            <motion.img
+              key={currentImage}
+              src={heroImages[currentImage]}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1 }}
+              alt="PEIMA Education"
+              className="absolute inset-0 w-full h-full object-cover object-center"
+            />
+          )}
         </AnimatePresence>
         {/* Lighter overlay to ensure images are visible */}
         <div className="absolute inset-0 bg-black/40" />

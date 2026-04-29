@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, ExternalLink, Link2, Globe, Trash2 } from "lucide-react";
+import { Plus, ExternalLink, Link2, Globe, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,12 +18,18 @@ export default function Training() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     url: "",
-    category: "General",
+    category: "General", // backend default-friendly fields (UI me show nahi hote)
     description: "",
   });
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editData, setEditData] = useState({ title: "", url: "" });
+  const [editExtra, setEditExtra] = useState({ category: "General", description: "" });
+  const [editSaving, setEditSaving] = useState(false);
 
   useEffect(() => {
     fetchQuickLinks();
@@ -76,6 +82,8 @@ export default function Training() {
         description: "",
       });
       setMessage("Quick link added successfully.");
+      setAddMenuOpen(false);
+      window.dispatchEvent(new CustomEvent("quickLinksUpdated"));
     } catch (error: any) {
       console.error("Error creating quick link:", error);
       setMessage(error.message || "Error creating quick link");
@@ -99,9 +107,65 @@ export default function Training() {
 
       setLinks((prev) => prev.filter((link) => link._id !== id));
       setMessage("Quick link deleted successfully.");
+      window.dispatchEvent(new CustomEvent("quickLinksUpdated"));
     } catch (error: any) {
       console.error("Error deleting quick link:", error);
       setMessage(error.message || "Error deleting quick link");
+    }
+  };
+
+  const startEdit = (link: QuickLinkItem) => {
+    setEditingId(link._id);
+    setEditData({ title: link.title, url: link.url });
+    setEditExtra({
+      category: link.category || "General",
+      description: link.description || "",
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditData({ title: "", url: "" });
+    setEditExtra({ category: "General", description: "" });
+    setMessage("");
+  };
+
+  const handleEditSave = async (id: string) => {
+    if (!editData.title.trim() || !editData.url.trim()) return;
+    setEditSaving(true);
+    setMessage("");
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/quick-links/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title: editData.title.trim(),
+          url: editData.url.trim(),
+          category: editExtra.category,
+          description: editExtra.description,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || "Failed to update quick link");
+      }
+
+      const updated = await response.json();
+      setLinks((prev) => prev.map((l) => (l._id === id ? updated : l)));
+      setMessage("Quick link updated successfully.");
+      setEditingId(null);
+      setEditData({ title: "", url: "" });
+      setEditExtra({ category: "General", description: "" });
+      window.dispatchEvent(new CustomEvent("quickLinksUpdated"));
+    } catch (error: any) {
+      console.error("Error updating quick link:", error);
+      setMessage(error.message || "Error updating quick link");
+    } finally {
+      setEditSaving(false);
     }
   };
 
@@ -127,66 +191,53 @@ export default function Training() {
         )}
 
         <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Add New Quick Link</h3>
-          <form onSubmit={handleAddLink} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Link Title</label>
-                <Input
-                  name="title"
-                  value={formData.title}
-                  onChange={handleInputChange}
-                  placeholder="e.g., Punjab Higher Education"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Website URL</label>
-                <Input
-                  name="url"
-                  type="url"
-                  value={formData.url}
-                  onChange={handleInputChange}
-                  placeholder="https://example.com"
-                  required
-                />
-              </div>
-            </div>
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">Quick Link Menu</h3>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setAddMenuOpen((v) => !v)}
+              className="border-gray-300 hover:bg-gray-50"
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              {addMenuOpen ? "Close" : "Add Menu"}
+            </Button>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
-                <select
-                  name="category"
-                  value={formData.category}
-                  onChange={handleInputChange}
-                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option>General</option>
-                  <option>Government</option>
-                  <option>Education</option>
-                  <option>Jobs</option>
-                  <option>Tenders</option>
-                </select>
+          {addMenuOpen && (
+            <form onSubmit={handleAddLink} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                  <Input
+                    name="title"
+                    value={formData.title}
+                    onChange={handleInputChange}
+                    placeholder="e.g., Punjab Higher Education"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">URL</label>
+                  <Input
+                    name="url"
+                    type="url"
+                    value={formData.url}
+                    onChange={handleInputChange}
+                    placeholder="https://example.com"
+                    required
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                <Input
-                  name="description"
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  placeholder="Short description (optional)"
-                />
-              </div>
-            </div>
 
-            <div className="flex justify-end">
-              <Button type="submit" disabled={saving} className="bg-blue-600 hover:bg-blue-700 text-white">
-                <Plus className="mr-2 h-4 w-4" />
-                {saving ? "Adding..." : "Add Link"}
-              </Button>
-            </div>
-          </form>
+              <div className="flex justify-end">
+                <Button type="submit" disabled={saving} className="bg-blue-600 hover:bg-blue-700 text-white">
+                  <Plus className="mr-2 h-4 w-4" />
+                  {saving ? "Adding..." : "Add Link"}
+                </Button>
+              </div>
+            </form>
+          )}
         </div>
 
         <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-200">
@@ -206,32 +257,94 @@ export default function Training() {
                   key={link._id}
                   className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3"
                 >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-gray-900 truncate">{link.title}</span>
-                      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{link.category}</span>
-                    </div>
-                    <p className="text-sm text-gray-500 truncate">{link.url}</p>
-                    {link.description && (
-                      <p className="text-xs text-gray-500 mt-1">{link.description}</p>
+                  <div className="min-w-0 flex-1">
+                    {editingId === link._id ? (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                            <Input
+                              value={editData.title}
+                              onChange={(e) => setEditData((p) => ({ ...p, title: e.target.value }))}
+                              placeholder="Quick link name"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">URL</label>
+                            <Input
+                              value={editData.url}
+                              onChange={(e) => setEditData((p) => ({ ...p, url: e.target.value }))}
+                              type="url"
+                              placeholder="https://example.com"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            disabled={editSaving}
+                            onClick={() => handleEditSave(link._id)}
+                            className="bg-blue-600 hover:bg-blue-700 text-white"
+                          >
+                            {editSaving ? "Saving..." : "Save"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={cancelEdit}
+                            className="border-gray-300 hover:bg-gray-50"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold text-gray-900 truncate">{link.title}</span>
+                          <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{link.category}</span>
+                        </div>
+                        <p className="text-sm text-gray-500 truncate">{link.url}</p>
+                        {link.description && (
+                          <p className="text-xs text-gray-500 mt-1">{link.description}</p>
+                        )}
+                      </>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <a href={link.url} target="_blank" rel="noreferrer">
-                      <Button variant="outline" size="sm" className="border-gray-300">
-                        <ExternalLink className="h-4 w-4 mr-1" />
-                        Open
-                      </Button>
-                    </a>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="border-red-300 text-red-600 hover:bg-red-50"
-                      onClick={() => handleDelete(link._id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    {editingId !== link._id && (
+                      <a href={link.url} target="_blank" rel="noreferrer">
+                        <Button variant="outline" size="sm" className="border-gray-300">
+                          <ExternalLink className="h-4 w-4 mr-1" />
+                          Open
+                        </Button>
+                      </a>
+                    )}
+
+                    {editingId !== link._id ? (
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="border-yellow-300 text-yellow-700 hover:bg-yellow-50"
+                          onClick={() => startEdit(link)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="border-red-300 text-red-600 hover:bg-red-50"
+                          onClick={() => handleDelete(link._id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </>
+                    ) : null}
                   </div>
                 </div>
               ))}
