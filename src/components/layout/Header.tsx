@@ -50,6 +50,15 @@ const navItems = [
   },
 ];
 
+type QuickLink = {
+  _id?: string;
+  title: string;
+  url: string;
+  category?: string;
+  description?: string;
+  addInMenu?: boolean;
+};
+
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -58,7 +67,7 @@ export function Header() {
   const [searchResults, setSearchResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string>(peimaLogo);
-  const [quickLinks, setQuickLinks] = useState<any[]>([]);
+  const [quickLinks, setQuickLinks] = useState<QuickLink[]>([]);
   const [quickLinksOpen, setQuickLinksOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -77,7 +86,7 @@ export function Header() {
         const response = await fetch(`${API_BASE_URL}/api/quick-links`);
         if (!response.ok) return;
         const data = await response.json();
-        setQuickLinks(Array.isArray(data) ? data : []);
+        setQuickLinks(Array.isArray(data) ? (data as QuickLink[]) : []);
       } catch (error) {
         console.error("Error fetching quick links:", error);
       }
@@ -249,11 +258,15 @@ export function Header() {
                             <div className="text-sm font-semibold text-foreground">Quick Links</div>
                             <div className="text-xs text-muted-foreground">External websites</div>
                           </div>
-                          {quickLinks.length === 0 ? (
-                            <div className="px-4 py-4 text-sm text-muted-foreground">No links available.</div>
+                          {quickLinks.filter((l) => l.addInMenu).length === 0 ? (
+                            <div className="px-4 py-4 text-sm text-muted-foreground">
+                              No links marked for menu.
+                            </div>
                           ) : (
                             <div className="p-3 space-y-2">
-                              {quickLinks.map((link) => (
+                              {quickLinks
+                                .filter((link) => link.addInMenu)
+                                .map((link) => (
                                 <a
                                   key={link._id || link.url}
                                   href={link.url}

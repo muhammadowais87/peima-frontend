@@ -3,6 +3,7 @@ import { Plus, ExternalLink, Link2, Globe, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 interface QuickLinkItem {
@@ -11,6 +12,7 @@ interface QuickLinkItem {
   url: string;
   category: string;
   description: string;
+  addInMenu?: boolean;
 }
 
 export default function Training() {
@@ -24,11 +26,12 @@ export default function Training() {
     url: "",
     category: "General", // backend default-friendly fields (UI me show nahi hote)
     description: "",
+    addInMenu: false,
   });
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState({ title: "", url: "" });
-  const [editExtra, setEditExtra] = useState({ category: "General", description: "" });
+  const [editExtra, setEditExtra] = useState({ category: "General", description: "", addInMenu: false });
   const [editSaving, setEditSaving] = useState(false);
 
   useEffect(() => {
@@ -80,13 +83,15 @@ export default function Training() {
         url: "",
         category: "General",
         description: "",
+        addInMenu: false,
       });
       setMessage("Quick link added successfully.");
       setAddMenuOpen(false);
       window.dispatchEvent(new CustomEvent("quickLinksUpdated"));
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error creating quick link:", error);
-      setMessage(error.message || "Error creating quick link");
+      const msg = error instanceof Error ? error.message : String(error);
+      setMessage(msg || "Error creating quick link");
     } finally {
       setSaving(false);
     }
@@ -108,9 +113,10 @@ export default function Training() {
       setLinks((prev) => prev.filter((link) => link._id !== id));
       setMessage("Quick link deleted successfully.");
       window.dispatchEvent(new CustomEvent("quickLinksUpdated"));
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error deleting quick link:", error);
-      setMessage(error.message || "Error deleting quick link");
+      const msg = error instanceof Error ? error.message : String(error);
+      setMessage(msg || "Error deleting quick link");
     }
   };
 
@@ -120,13 +126,14 @@ export default function Training() {
     setEditExtra({
       category: link.category || "General",
       description: link.description || "",
+      addInMenu: Boolean(link.addInMenu),
     });
   };
 
   const cancelEdit = () => {
     setEditingId(null);
     setEditData({ title: "", url: "" });
-    setEditExtra({ category: "General", description: "" });
+    setEditExtra({ category: "General", description: "", addInMenu: false });
     setMessage("");
   };
 
@@ -146,6 +153,7 @@ export default function Training() {
           url: editData.url.trim(),
           category: editExtra.category,
           description: editExtra.description,
+          addInMenu: editExtra.addInMenu,
         }),
       });
 
@@ -159,11 +167,12 @@ export default function Training() {
       setMessage("Quick link updated successfully.");
       setEditingId(null);
       setEditData({ title: "", url: "" });
-      setEditExtra({ category: "General", description: "" });
+      setEditExtra({ category: "General", description: "", addInMenu: false });
       window.dispatchEvent(new CustomEvent("quickLinksUpdated"));
-    } catch (error: any) {
+    } catch (error) {
       console.error("Error updating quick link:", error);
-      setMessage(error.message || "Error updating quick link");
+      const msg = error instanceof Error ? error.message : String(error);
+      setMessage(msg || "Error updating quick link");
     } finally {
       setEditSaving(false);
     }
@@ -236,6 +245,22 @@ export default function Training() {
                   {saving ? "Adding..." : "Add Link"}
                 </Button>
               </div>
+
+              <div className="flex items-center gap-3 border-t border-gray-200 pt-4">
+                <Checkbox
+                  checked={formData.addInMenu}
+                  onCheckedChange={(checked) =>
+                    setFormData((p) => ({
+                      ...p,
+                      addInMenu: checked === true,
+                    }))
+                  }
+                  id="add-in-menu-create"
+                />
+                <label htmlFor="add-in-menu-create" className="text-sm font-medium text-gray-700">
+                  Add in menu
+                </label>
+              </div>
             </form>
           )}
         </div>
@@ -278,6 +303,25 @@ export default function Training() {
                               placeholder="https://example.com"
                             />
                           </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 border-t border-gray-100 pt-3">
+                          <Checkbox
+                            checked={editExtra.addInMenu}
+                            onCheckedChange={(checked) =>
+                              setEditExtra((p) => ({
+                                ...p,
+                                addInMenu: checked === true,
+                              }))
+                            }
+                            id={`add-in-menu-edit-${link._id}`}
+                          />
+                          <label
+                            htmlFor={`add-in-menu-edit-${link._id}`}
+                            className="text-sm font-medium text-gray-700"
+                          >
+                            Add in menu
+                          </label>
                         </div>
 
                         <div className="flex items-center gap-2">

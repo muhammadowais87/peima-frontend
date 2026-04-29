@@ -31,17 +31,17 @@ const defaultStats = [
   },
 ];
 
-const leadershipMessages = [
+const defaultLeadershipMessages = [
   {
     role: "Chairperson's Message",
     name: "Mr. Ali Raza",
-    image: "/person1.png",
+    imageUrl: "/person1.png",
     description: "The going on epoch is an era of knowledge. The role of knowledge has come to be identified as an engine of growth and a factor of production. Hence the buzzword of 'knowledge economies' has rained currency in the development of literature. In today's world, the knowledge provides the foundation stone on which the edifice of society has been erected. Therefore, for developing countries like Pakistan to be able to break the straitjacket of poverty, and retention of under-development, the related policy focuses on education to become the topmost national imperative and priority towards its goals.\n\nI am immensely proud that the Government of Punjab has risen to meet the challenges and trying the best efforts to fulfill its promise of promoting education in all over the province through the establishment of the Public-Private Partnership."
   },
   {
     role: "Chief Executive Officer's Message",
     name: "Mr. Imtiaz Shahid Gondal",
-    image: "/person3.png",
+    imageUrl: "/person3.png",
     description: "The Punjab Education Initiatives Management Authority (PEIMA) is geared towards building an educated Punjab by providing quality education through Public-Private Partnerships.\n\nPEIMA is committed to strengthening the existing assets and introducing new initiatives to improving equitable access, improving academic standards, and introducing mandatory faculty development programs to improve the teaching standards are a priority for PEIMA.\n\nMonitoring the educational standards of students is important. The assessment tools were developed by adopting best practices in the world and standardized test evaluation was ensured through the E-marking of assessment scripts.\n\nI strongly believe that education is the single best investment that can make our future. PEIMA is committed to uplifting the education sector in Punjab."
   }
 ];
@@ -87,13 +87,30 @@ export function StatsSection() {
   const [direction, setDirection] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [teamStartIndex, setTeamStartIndex] = useState(0);
-  const [leadershipTeam, setLeadershipTeam] = useState<any[]>([]);
+  type LeadershipTeamMember = {
+    imageUrl?: string;
+    image?: string;
+    designation?: string;
+    name?: string;
+  };
+  type LeadershipMessage = {
+    role: string;
+    name: string;
+    description: string;
+    imageUrl?: string;
+  };
+
+  const [leadershipTeam, setLeadershipTeam] = useState<LeadershipTeamMember[]>([]);
+  const [leadershipMessages, setLeadershipMessages] = useState<LeadershipMessage[]>(
+    defaultLeadershipMessages as LeadershipMessage[]
+  );
+
   const leadershipMessagesWithImages = useMemo(() => {
     return leadershipMessages.map((message, index) => ({
       ...message,
-      image: leadershipTeam[index]?.imageUrl || message.image,
+      image: message.imageUrl || leadershipTeam[index]?.imageUrl || "",
     }));
-  }, [leadershipTeam]);
+  }, [leadershipMessages, leadershipTeam]);
   const teamVisibleCount = 3;
   const teamMaxStartIndex = Math.max(0, leadershipTeam.length - teamVisibleCount);
   const cardShiftPercent = 100 / teamVisibleCount;
@@ -149,9 +166,22 @@ export function StatsSection() {
     }
   };
 
+  const fetchLeadershipMessages = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/leadership-messages`);
+      if (!res.ok) throw new Error("Failed to fetch leadership messages");
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) setLeadershipMessages(data);
+    } catch (error) {
+      console.error("Leadership messages fetch error:", error);
+      setLeadershipMessages(defaultLeadershipMessages);
+    }
+  };
+
   useEffect(() => {
     fetchSchoolInfo();
     fetchLeadershipTeam();
+    fetchLeadershipMessages();
 
     const handleSchoolInfoUpdate = () => {
       fetchSchoolInfo();
@@ -159,7 +189,13 @@ export function StatsSection() {
     };
 
     window.addEventListener('schoolInfoUpdated', handleSchoolInfoUpdate);
-    return () => window.removeEventListener('schoolInfoUpdated', handleSchoolInfoUpdate);
+    const handleLeadershipMessagesUpdate = () => fetchLeadershipMessages();
+    window.addEventListener("leadershipMessagesUpdated", handleLeadershipMessagesUpdate);
+
+    return () => {
+      window.removeEventListener('schoolInfoUpdated', handleSchoolInfoUpdate);
+      window.removeEventListener("leadershipMessagesUpdated", handleLeadershipMessagesUpdate);
+    };
   }, []);
 
   const nextSlide = () => {

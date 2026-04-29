@@ -11,11 +11,13 @@ import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell,
 } from "recharts";
 import SchoolInfo from "./SchoolInfo";
+import MessagesSlider from "./MessagesSlider";
 import Projects from "./Projects";
 import News from "./News";
 import Downloads from "./Downloads";
 import Contacts from "./Contacts";
 import Training from "./Training.tsx";
+import AdminPassword from "./AdminPassword";
 import AddImages from "./AddImages";
 import SettingsPage from "./Settings";
 import SendEmail from "./SendEmail";
@@ -27,6 +29,8 @@ import peimaLogo from "../../assets/peima logo.png";
 const sidebarItems = [
   { name: "Dashboard", icon: Home, path: "/admin" },
   { name: "School Information", icon: Info, path: "/admin/school-info" },
+  { name: "Messages Slider", icon: MessageSquare, path: "/admin/messages-slider" },
+  { name: "Admin Password", icon: Users, path: "/admin/admin-password" },
   { name: "Add Images", icon: ImageIcon, path: "/admin/add-images" },
   { name: "Add Projects", icon: Folder, path: "/admin/projects" },
   { name: "Add News", icon: Newspaper, path: "/admin/news" },
@@ -304,6 +308,8 @@ export default function AdminDashboard() {
               </>
             } />
             <Route path="/school-info" element={<SchoolInfo />} />
+            <Route path="/messages-slider" element={<MessagesSlider />} />
+            <Route path="/admin-password" element={<AdminPassword />} />
             <Route path="/projects" element={<Projects />} />
             <Route path="/news" element={<News />} />
             <Route path="/downloads" element={<Downloads />} />

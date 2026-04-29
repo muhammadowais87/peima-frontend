@@ -13,8 +13,18 @@ interface RTIData {
   icon: string;
 }
 
+interface RTIFeature {
+  _id: string;
+  name: string;
+  url: string;
+  description: string;
+  iconUrl?: string;
+  order?: number;
+}
+
 export default function RTI() {
   const [rtiData, setRtiData] = useState<RTIData | null>(null);
+  const [rtiFeatures, setRtiFeatures] = useState<RTIFeature[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -54,6 +64,23 @@ export default function RTI() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const fetchFeatures = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/rti-features`);
+        if (!response.ok) return;
+        const data = await response.json();
+        setRtiFeatures(Array.isArray(data) ? data : []);
+      } catch (e) {
+        console.error("Error fetching RTI features:", e);
+      }
+    };
+
+    fetchFeatures();
+    window.addEventListener("rtiFeaturesUpdated", fetchFeatures);
+    return () => window.removeEventListener("rtiFeaturesUpdated", fetchFeatures);
+  }, []);
 
   const handlePrint = () => {
     window.print();
@@ -119,9 +146,12 @@ export default function RTI() {
               <div className="prose prose-lg max-w-none">
                 {/* Format the content as paragraphs */}
                 {rtiData.content.split("\n\n").map((paragraph, index) => (
-                  <p key={index} className="text-gray-700 mb-6 leading-relaxed">
-                    {paragraph}
-                  </p>
+                  <p
+                    key={index}
+                    className="text-gray-700 mb-6 leading-relaxed"
+                    // Admin can add inline formatting tags (<b>/<i>/<u>) via toolbar.
+                    dangerouslySetInnerHTML={{ __html: paragraph }}
+                  />
                 ))}
               </div>
             ) : (
@@ -173,36 +203,95 @@ export default function RTI() {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="mt-12 grid md:grid-cols-3 gap-6"
           >
-            <div className="bg-white rounded-lg p-6 border border-gray-100 text-center hover:shadow-lg transition-shadow">
-              <div className="bg-blue-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
-                <FileText className="h-6 w-6 text-blue-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Transparency</h3>
-              <p className="text-sm text-gray-600">
-                PEIMA believes in transparent government operations and public
-                accountability
-              </p>
-            </div>
+            {(
+              rtiFeatures.length
+                ? rtiFeatures
+                : [
+                    {
+                      _id: "fallback-transparency",
+                      name: "Transparency",
+                      url: "",
+                      description:
+                        "PEIMA believes in transparent government operations and public accountability",
+                      iconUrl: "",
+                    },
+                    {
+                      _id: "fallback-access",
+                      name: "Access",
+                      url: "",
+                      description:
+                        "Easy access to public information under the RTI Act regulations",
+                      iconUrl: "",
+                    },
+                    {
+                      _id: "fallback-share",
+                      name: "Share",
+                      url: "",
+                      description:
+                        "Download and share information with ease",
+                      iconUrl: "",
+                    },
+                  ]
+            )
+              .slice(0, 3)
+              .map((f, index) => {
+                const circleStyles = [
+                  "bg-blue-50",
+                  "bg-green-50",
+                  "bg-purple-50",
+                ];
+                const circleIconStyles = [
+                  "text-blue-600",
+                  "text-green-600",
+                  "text-purple-600",
+                ];
 
-            <div className="bg-white rounded-lg p-6 border border-gray-100 text-center hover:shadow-lg transition-shadow">
-              <div className="bg-green-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
-                <ExternalLink className="h-6 w-6 text-green-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Access</h3>
-              <p className="text-sm text-gray-600">
-                Easy access to public information under the RTI Act regulations
-              </p>
-            </div>
+                const nameLower = (f.name || "").toLowerCase();
+                const iconNode = f.iconUrl ? (
+                  <img
+                    src={f.iconUrl}
+                    alt={f.name}
+                    className="h-6 w-6 object-contain"
+                  />
+                ) : nameLower.includes("transparency") || nameLower === "transparency" ? (
+                  <FileText className={`h-6 w-6 ${circleIconStyles[index] || circleIconStyles[0]}`} />
+                ) : nameLower.includes("access") || nameLower === "access" ? (
+                  <ExternalLink className={`h-6 w-6 ${circleIconStyles[index] || circleIconStyles[0]}`} />
+                ) : (
+                  <Download className={`h-6 w-6 ${circleIconStyles[index] || circleIconStyles[0]}`} />
+                );
 
-            <div className="bg-white rounded-lg p-6 border border-gray-100 text-center hover:shadow-lg transition-shadow">
-              <div className="bg-purple-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Download className="h-6 w-6 text-purple-600" />
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">Share</h3>
-              <p className="text-sm text-gray-600">
-                Download and share information with ease
-              </p>
-            </div>
+                const cardInner = (
+                  <div className="bg-white rounded-lg p-6 border border-gray-100 text-center hover:shadow-lg transition-shadow h-full">
+                    <div
+                      className={`${circleStyles[index] || circleStyles[0]} w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4`}
+                    >
+                      {iconNode}
+                    </div>
+                    <h3 className="font-semibold text-gray-900 mb-2">
+                      {f.name || "RTI"}
+                    </h3>
+                    <p className="text-sm text-gray-600">{f.description}</p>
+                  </div>
+                );
+
+                return f.url ? (
+                  <a
+                    key={f._id || `${f.name}-${index}`}
+                    href={f.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {cardInner}
+                  </a>
+                ) : (
+                  <div
+                    key={f._id || `${f.name}-${index}`}
+                  >
+                    {cardInner}
+                  </div>
+                );
+              })}
           </motion.div>
         </div>
       </div>

@@ -12,11 +12,46 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-const fallbackHeroImages = ["/pic1.png", "/pic2.png", "/pic3.png"];
+const FALLBACK_HERO_TEXT =
+  "Promoting free quality education in public sector schools through\nfinancial and technical assistance, implementing reformatory and\ndynamic initiatives for a brighter future.";
+
+const fallbackHeroSlides = [
+  {
+    url: "/pic1.png",
+    description: FALLBACK_HERO_TEXT,
+    visitSiteUrl: "/about",
+    watchDemoUrl: "https://www.youtube.com/embed/Duk59ywlbNQ",
+    watchDemoTitle: "PEIMA Introduction Video",
+  },
+  {
+    url: "/pic2.png",
+    description: FALLBACK_HERO_TEXT,
+    visitSiteUrl: "/about",
+    watchDemoUrl: "https://www.youtube.com/embed/Duk59ywlbNQ",
+    watchDemoTitle: "PEIMA Introduction Video",
+  },
+  {
+    url: "/pic3.png",
+    description: FALLBACK_HERO_TEXT,
+    visitSiteUrl: "/about",
+    watchDemoUrl: "https://www.youtube.com/embed/Duk59ywlbNQ",
+    watchDemoTitle: "PEIMA Introduction Video",
+  },
+];
+
+type HeroSlide = {
+  url: string;
+  description: string;
+  visitSiteUrl: string;
+  watchDemoUrl: string;
+  watchDemoTitle: string;
+};
+
+type HeroBackgroundImage = Partial<HeroSlide>;
 
 export function HeroSection() {
   const [currentImage, setCurrentImage] = useState(0);
-  const [heroImages, setHeroImages] = useState<string[]>(fallbackHeroImages);
+  const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(fallbackHeroSlides as HeroSlide[]);
   const [stats, setStats] = useState([
     { value: "4276", label: "Schools Managed" },
     { value: "590820", label: "Students Enrolled" },
@@ -25,30 +60,41 @@ export function HeroSection() {
   ]);
 
   useEffect(() => {
-    if (!heroImages.length) return;
+    if (!heroSlides.length) return;
     const timer = setInterval(() => {
-      setCurrentImage((prev) => (prev + 1) % heroImages.length);
+      setCurrentImage((prev) => (prev + 1) % heroSlides.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [heroImages.length]);
+  }, [heroSlides.length]);
 
   useEffect(() => {
-    if (!heroImages.length) {
+    if (!heroSlides.length) {
       setCurrentImage(0);
       return;
     }
-    setCurrentImage((prev) => prev % heroImages.length);
-  }, [heroImages]);
+    setCurrentImage((prev) => prev % heroSlides.length);
+  }, [heroSlides]);
 
   const fetchHeroStats = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/school-info`);
       if (!res.ok) throw new Error('Failed to fetch school info');
       const data = await res.json();
-      const fetchedHeroImages = Array.isArray(data?.heroBackgroundImages)
-        ? data.heroBackgroundImages.map((img: any) => img?.url).filter(Boolean)
+      const fetchedHeroSlides = Array.isArray(data?.heroBackgroundImages)
+        ? data.heroBackgroundImages
+            .map((img: HeroBackgroundImage) => ({
+              url: img?.url as string,
+              description: img?.description || FALLBACK_HERO_TEXT,
+              visitSiteUrl: img?.visitSiteUrl || "/about",
+              watchDemoUrl:
+                img?.watchDemoUrl ||
+                "https://www.youtube.com/embed/Duk59ywlbNQ",
+              watchDemoTitle:
+                img?.watchDemoTitle || "PEIMA Introduction Video",
+            }))
+            .filter((s) => Boolean((s as HeroSlide).url))
         : [];
-      setHeroImages(fetchedHeroImages.length ? fetchedHeroImages : fallbackHeroImages);
+      setHeroSlides(fetchedHeroSlides.length ? fetchedHeroSlides : fallbackHeroSlides);
       setStats([
         { value: `${Number(data.totalSchools ?? 4276).toLocaleString()}`, label: 'Schools Managed' },
         { value: `${Number(data.students ?? 590820).toLocaleString()}+`, label: 'Students Enrolled' },
@@ -69,23 +115,23 @@ export function HeroSection() {
   }, []);
 
   const nextSlide = () => {
-    if (!heroImages.length) return;
-    setCurrentImage((prev) => (prev + 1) % heroImages.length);
+    if (!heroSlides.length) return;
+    setCurrentImage((prev) => (prev + 1) % heroSlides.length);
   };
 
   const prevSlide = () => {
-    if (!heroImages.length) return;
-    setCurrentImage((prev) => (prev - 1 + heroImages.length) % heroImages.length);
+    if (!heroSlides.length) return;
+    setCurrentImage((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
   };
 
   return (
     <section className="relative min-h-[80vh] flex items-center overflow-hidden group">
       <div className="absolute inset-0 z-0">
         <AnimatePresence mode="popLayout">
-          {heroImages.length > 0 && (
+          {heroSlides.length > 0 && (
             <motion.img
               key={currentImage}
-              src={heroImages[currentImage]}
+              src={heroSlides[currentImage]?.url}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -130,11 +176,9 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="text-lg md:text-xl text-primary-foreground/90 font-medium mb-8 max-w-2xl mx-auto drop-shadow-md"
+            className="text-lg md:text-xl text-primary-foreground/90 font-medium mb-8 max-w-2xl mx-auto drop-shadow-md whitespace-pre-line"
           >
-            Promoting free quality education in public sector schools through
-            financial and technical assistance, implementing reformatory and
-            dynamic initiatives for a brighter future.
+            {heroSlides[currentImage]?.description || FALLBACK_HERO_TEXT}
           </motion.p>
 
           <motion.div
@@ -143,12 +187,25 @@ export function HeroSection() {
             transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
             className="flex flex-wrap gap-4 justify-center"
           >
-            <Link to="/about">
-              <Button className="btn-hero shadow-lg shadow-peima-gold/20">
-                Explore Our Work
-                <ChevronRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+            {heroSlides[currentImage]?.visitSiteUrl?.startsWith("/") ? (
+              <Link to={heroSlides[currentImage]?.visitSiteUrl || "/about"}>
+                <Button className="btn-hero shadow-lg shadow-peima-gold/20">
+                  Explore Our Work
+                  <ChevronRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+            ) : (
+              <a
+                href={heroSlides[currentImage]?.visitSiteUrl || "/about"}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button className="btn-hero shadow-lg shadow-peima-gold/20">
+                  Explore Our Work
+                  <ChevronRight className="ml-2 h-5 w-5" />
+                </Button>
+              </a>
+            )}
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="outline" className="btn-hero-outline bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-sm">
@@ -158,14 +215,14 @@ export function HeroSection() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[800px] p-0 overflow-hidden bg-black border-none">
                 <DialogHeader className="sr-only">
-                  <DialogTitle>PEIMA Introduction Video</DialogTitle>
+                  <DialogTitle>{heroSlides[currentImage]?.watchDemoTitle || "PEIMA Introduction Video"}</DialogTitle>
                 </DialogHeader>
                 <div className="aspect-video w-full">
                   <iframe
                     width="100%"
                     height="100%"
-                    src="https://www.youtube.com/embed/Duk59ywlbNQ"
-                    title="PEIMA Introduction Video"
+                    src={heroSlides[currentImage]?.watchDemoUrl || "https://www.youtube.com/embed/Duk59ywlbNQ"}
+                    title={heroSlides[currentImage]?.watchDemoTitle || "PEIMA Introduction Video"}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
