@@ -13,6 +13,13 @@ interface LeadershipMessage {
   imageUrl?: string;
 }
 
+interface StaffMember {
+  _id: string;
+  name: string;
+  designation: string;
+  imageUrl: string;
+}
+
 type LeadershipMessagePayload = {
   role: string;
   name: string;
@@ -25,6 +32,20 @@ export default function MessagesSlider() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+
+  // Staff images (home page: under messages)
+  const [staffMembers, setStaffMembers] = useState<StaffMember[]>([]);
+  const [staffLoading, setStaffLoading] = useState(true);
+  const [staffSaving, setStaffSaving] = useState(false);
+  const [staffMessage, setStaffMessage] = useState("");
+  const [staffFormOpen, setStaffFormOpen] = useState(false);
+  const [staffEditingId, setStaffEditingId] = useState<string | null>(null);
+  const [staffFormFile, setStaffFormFile] = useState<File | null>(null);
+  const [staffFormData, setStaffFormData] = useState({
+    name: "",
+    designation: "",
+    imageUrl: "",
+  });
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -65,11 +86,31 @@ export default function MessagesSlider() {
     }
   };
 
+  const fetchStaffMembers = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/staff-members`);
+      const data = response.ok ? await response.json() : [];
+      setStaffMembers(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Error fetching staff members:", error);
+      setStaffMembers([]);
+    } finally {
+      setStaffLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchMessages();
     const onUpdate = () => fetchMessages();
     window.addEventListener("leadershipMessagesUpdated", onUpdate);
     return () => window.removeEventListener("leadershipMessagesUpdated", onUpdate);
+  }, []);
+
+  useEffect(() => {
+    fetchStaffMembers();
+    const onUpdate = () => fetchStaffMembers();
+    window.addEventListener("staffMembersUpdated", onUpdate);
+    return () => window.removeEventListener("staffMembersUpdated", onUpdate);
   }, []);
 
   const openAddForm = () => {
@@ -96,6 +137,155 @@ export default function MessagesSlider() {
     setFormFile(null);
     setFormData({ role: "", name: "", description: "" });
     setMessage("");
+  };
+
+  const openAddStaffForm = () => {
+    setStaffEditingId(null);
+    setStaffFormFile(null);
+    setStaffFormData({ name: "", designation: "", imageUrl: "" });
+    setStaffFormOpen(true);
+    setStaffMessage("");
+  };
+
+  const openEditStaffForm = (s: StaffMember) => {
+    setStaffEditingId(s._id);
+    setStaffFormFile(null);
+    setStaffFormData({
+      name: s.name || "",
+      designation: s.designation || "",
+      imageUrl: s.imageUrl || "",
+    });
+    setStaffFormOpen(true);
+    setStaffMessage("");
+  };
+
+  const cancelStaffForm = () => {
+    setStaffFormOpen(false);
+    setStaffEditingId(null);
+    setStaffFormFile(null);
+    setStaffFormData({ name: "", designation: "", imageUrl: "" });
+    setStaffMessage("");
+  };
+
+  const handleSaveStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!staffFormData.name.trim() || !staffFormData.designation.trim()) {
+      setStaffMessage("Name and Designation are required.");
+      return;
+    }
+
+    setStaffSaving(true);
+    setStaffMessage("");
+
+    try {
+      const token = localStorage.getItem("adminToken");
+      if (!token) {
+        setStaffMessage("Admin authentication required.");
+        return;
+      }
+
+      const payload: { name: string; designation: string; imageUrl: string } = {
+        name: staffFormData.name.trim(),
+        designation: staffFormData.designation.trim(),
+        imageUrl: staffFormData.imageUrl || "",
+      };
+
+      if (staffFormFile) {
+        const uploaded = await uploadFileToCloudinary(staffFormFile);
+        payload.imageUrl = uploaded.url;
+      }
+
+      if (!payload.imageUrl) {
+        setStaffMessage("Please upload an image.");
+        return;
+      }
+
+      if (!staffEditingId) {
+        const res = await fetch(`${API_BASE_URL}/api/staff-members`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.message || "Failed to create staff member");
+        }
+
+        const created = await res.json();
+        setStaffMembers((prev) => [...prev, created]);
+        setStaffMessage("Staff member added successfully!");
+      } else {
+        const res = await fetch(`${API_BASE_URL}/api/staff-members/${staffEditingId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.message || "Failed to update staff member");
+        }
+
+        const updated = await res.json();
+        setStaffMembers((prev) => prev.map((m) => (m._id === staffEditingId ? updated : m)));
+        setStaffMessage("Staff member updated successfully!");
+      }
+
+      setStaffFormOpen(false);
+      setStaffEditingId(null);
+      setStaffFormFile(null);
+      setStaffFormData({ name: "", designation: "", imageUrl: "" });
+      window.dispatchEvent(new CustomEvent("staffMembersUpdated"));
+    } catch (error) {
+      console.error("Save staff member error:", error);
+      const msg = error instanceof Error ? error.message : String(error);
+      setStaffMessage(msg || "Failed to save staff member.");
+    } finally {
+      setStaffSaving(false);
+    }
+  };
+
+  const handleDeleteStaff = async (id: string) => {
+    if (!window.confirm("Delete this staff member?")) return;
+    setStaffSaving(true);
+    setStaffMessage("");
+
+    try {
+      const token = localStorage.getItem("adminToken");
+      if (!token) {
+        setStaffMessage("Admin authentication required.");
+        return;
+      }
+
+      const res = await fetch(`${API_BASE_URL}/api/staff-members/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.message || "Failed to delete staff member");
+      }
+
+      setStaffMembers((prev) => prev.filter((m) => m._id !== id));
+      setStaffMessage("Staff member deleted successfully!");
+      window.dispatchEvent(new CustomEvent("staffMembersUpdated"));
+    } catch (error) {
+      console.error("Delete staff member error:", error);
+      const msg = error instanceof Error ? error.message : String(error);
+      setStaffMessage(msg || "Failed to delete staff member.");
+    } finally {
+      setStaffSaving(false);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -287,6 +477,149 @@ export default function MessagesSlider() {
                         className="border-red-300 text-red-600 hover:bg-red-50"
                         onClick={() => handleDelete(m._id)}
                         disabled={saving}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Staff Images (Home page - under messages) */}
+        <div className="rounded-xl bg-white p-6 shadow-sm border border-gray-200">
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900">Staff Images</h3>
+              <p className="mt-1 text-sm text-gray-500">
+                These images appear on the home page under the messages section.
+              </p>
+            </div>
+            <Button
+              type="button"
+              onClick={openAddStaffForm}
+              disabled={staffSaving}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Add Staff
+            </Button>
+          </div>
+
+          {staffMessage && (
+            <div
+              className={`mb-4 rounded-lg p-4 text-sm ${
+                staffMessage.toLowerCase().includes("error") || staffMessage.toLowerCase().includes("failed")
+                  ? "bg-red-100 text-red-700"
+                  : "bg-green-100 text-green-700"
+              }`}
+            >
+              {staffMessage}
+            </div>
+          )}
+
+          {staffFormOpen && (
+            <div className="mb-6 rounded-lg border border-gray-200 p-4">
+              <h4 className="font-semibold text-gray-900 mb-4">
+                {staffEditingId ? "Edit Staff Member" : "Add Staff Member"}
+              </h4>
+              <form onSubmit={handleSaveStaff} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                    <Input
+                      value={staffFormData.name}
+                      onChange={(e) => setStaffFormData((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="Mr. Ali Raza"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Designation</label>
+                    <Input
+                      value={staffFormData.designation}
+                      onChange={(e) => setStaffFormData((p) => ({ ...p, designation: e.target.value }))}
+                      placeholder="Chairperson"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Upload Image</label>
+                  <Input type="file" accept="image/*" onChange={(e) => setStaffFormFile(e.target.files?.[0] || null)} />
+                  {staffEditingId && staffFormData.imageUrl ? (
+                    <div className="mt-3">
+                      <img
+                        src={staffFormData.imageUrl}
+                        alt="Current staff"
+                        className="h-16 w-16 rounded object-cover border border-gray-200"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Button type="submit" disabled={staffSaving} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    {staffSaving ? "Saving..." : staffEditingId ? "Save Changes" : "Add Staff"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={cancelStaffForm}
+                    disabled={staffSaving}
+                    className="border-gray-300 hover:bg-gray-50"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {staffLoading ? (
+            <div className="text-center py-10 text-gray-500">Loading staff members...</div>
+          ) : staffMembers.length === 0 ? (
+            <div className="text-center py-10 text-gray-500">No staff members added.</div>
+          ) : (
+            <div className="space-y-4">
+              {staffMembers.map((s) => (
+                <div key={s._id} className="border border-gray-200 rounded-lg p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-4 min-w-0 flex-1">
+                      <img
+                        src={s.imageUrl}
+                        alt={s.name}
+                        className="h-14 w-14 rounded object-cover border border-gray-200 bg-gray-50"
+                        onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+                          (e.target as HTMLImageElement).src = "https://via.placeholder.com/64x64?text=No+Image";
+                        }}
+                      />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-gray-900 truncate">{s.name}</div>
+                        <div className="text-sm text-gray-600 truncate">{s.designation}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="border-yellow-300 text-yellow-700 hover:bg-yellow-50"
+                        onClick={() => openEditStaffForm(s)}
+                        disabled={staffSaving}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="border-red-300 text-red-600 hover:bg-red-50"
+                        onClick={() => handleDeleteStaff(s._id)}
+                        disabled={staffSaving}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

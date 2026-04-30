@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Edit2, Trash2, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { API_BASE_URL } from "@/lib/apiBaseUrl";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 
 interface RTIItem {
   _id: string;
@@ -44,7 +45,6 @@ export default function RTI() {
     iconUrl: "",
   });
 
-  const contentTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [formData, setFormData] = useState({
     title: "Right to Information (RTI)",
     content: "",
@@ -90,39 +90,6 @@ export default function RTI() {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data?.message || "File upload failed");
     return data as { url: string };
-  };
-
-  const applyInlineWrap = (tag: "b" | "i" | "u") => {
-    const el = contentTextareaRef.current;
-    if (!el) return;
-    const start = el.selectionStart ?? 0;
-    const end = el.selectionEnd ?? 0;
-    const value = formData.content ?? "";
-
-    const openTag = `<${tag}>`;
-    const closeTag = `</${tag}>`;
-
-    // No selection: insert tags at caret
-    if (start === end) {
-      const next = value.slice(0, start) + openTag + closeTag + value.slice(end);
-      setFormData((prev) => ({ ...prev, content: next }));
-      requestAnimationFrame(() => {
-        el.focus();
-        const caretPos = start + openTag.length;
-        el.setSelectionRange(caretPos, caretPos);
-      });
-      return;
-    }
-
-    const selected = value.slice(start, end);
-    const next = value.slice(0, start) + openTag + selected + closeTag + value.slice(end);
-    setFormData((prev) => ({ ...prev, content: next }));
-    requestAnimationFrame(() => {
-      el.focus();
-      const newStart = start + openTag.length;
-      const newEnd = end + openTag.length;
-      el.setSelectionRange(newStart, newEnd);
-    });
   };
 
   const fetchRTI = async () => {
@@ -474,25 +441,9 @@ export default function RTI() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Content
               </label>
-              <div className="flex gap-2 mb-2">
-                <Button type="button" onClick={() => applyInlineWrap("b")} variant="outline" size="sm" className="border-gray-300">
-                  Bold
-                </Button>
-                <Button type="button" onClick={() => applyInlineWrap("i")} variant="outline" size="sm" className="border-gray-300">
-                  Italic
-                </Button>
-                <Button type="button" onClick={() => applyInlineWrap("u")} variant="outline" size="sm" className="border-gray-300">
-                  Underline
-                </Button>
-              </div>
-              <Textarea
-                ref={contentTextareaRef}
-                name="content"
+              <RichTextEditor
                 value={formData.content}
-                onChange={handleInputChange}
-                placeholder="Enter RTI information about PEIMA..."
-                rows={8}
-                required
+                onChange={(html) => setFormData((prev) => ({ ...prev, content: html }))}
               />
             </div>
 

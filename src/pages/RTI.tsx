@@ -144,15 +144,20 @@ export default function RTI() {
               </div>
             ) : rtiData ? (
               <div className="prose prose-lg max-w-none">
-                {/* Format the content as paragraphs */}
-                {rtiData.content.split("\n\n").map((paragraph, index) => (
-                  <p
-                    key={index}
-                    className="text-gray-700 mb-6 leading-relaxed"
-                    // Admin can add inline formatting tags (<b>/<i>/<u>) via toolbar.
-                    dangerouslySetInnerHTML={{ __html: paragraph }}
+                {rtiData.content && rtiData.content.includes("<") ? (
+                  <div
+                    className="text-gray-700 leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: rtiData.content }}
                   />
-                ))}
+                ) : (
+                  rtiData.content.split("\n\n").map((paragraph, index) => (
+                    <p
+                      key={index}
+                      className="text-gray-700 mb-6 leading-relaxed"
+                      dangerouslySetInnerHTML={{ __html: paragraph }}
+                    />
+                  ))
+                )}
               </div>
             ) : (
               <div className="text-center py-12">

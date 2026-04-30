@@ -157,12 +157,12 @@ export function StatsSection() {
 
   const fetchLeadershipTeam = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/images`);
-      if (!res.ok) throw new Error('Failed to fetch leadership team images');
+      const res = await fetch(`${API_BASE_URL}/api/staff-members`);
+      if (!res.ok) throw new Error("Failed to fetch staff members");
       const data = await res.json();
       setLeadershipTeam(data);
     } catch (error) {
-      console.error('Leadership images fetch error:', error);
+      console.error("Staff members fetch error:", error);
     }
   };
 
