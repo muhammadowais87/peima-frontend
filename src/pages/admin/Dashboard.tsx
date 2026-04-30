@@ -31,7 +31,7 @@ const sidebarItems = [
   { name: "School Information", icon: Info, path: "/admin/school-info" },
   { name: "Messages Slider", icon: MessageSquare, path: "/admin/messages-slider" },
   { name: "Admin Password", icon: Users, path: "/admin/admin-password" },
-  { name: "Add Images", icon: ImageIcon, path: "/admin/add-images" },
+  { name: "About", icon: ImageIcon, path: "/admin/add-images" },
   { name: "Add Projects", icon: Folder, path: "/admin/projects" },
   { name: "Add News", icon: Newspaper, path: "/admin/news" },
   { name: "Add Downloads", icon: Download, path: "/admin/downloads" },

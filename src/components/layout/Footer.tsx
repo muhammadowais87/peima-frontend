@@ -177,11 +177,13 @@ export function Footer() {
 
       {/* Main Footer */}
       <div className="container mx-auto px-4 pt-20 pb-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           {/* About Section */}
           <div>
             <div className="flex items-center gap-3 mb-6">
-              <img src={logoUrl} alt="PEIMA Logo" className="h-16 w-16 object-contain rounded-full bg-white/10 p-1" />
+              <div className="h-16 w-16 rounded-full bg-white p-1.5 flex items-center justify-center shrink-0">
+                <img src={logoUrl} alt="PEIMA Logo" className="h-full w-full object-contain rounded-full" />
+              </div>
               <div>
                 <h3 className="text-lg font-bold">PEIMA</h3>
                 <p className="text-[10px] text-primary-foreground/80 leading-tight">Punjab Education Initiative Management Authority</p>

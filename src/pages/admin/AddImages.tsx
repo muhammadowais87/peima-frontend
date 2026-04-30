@@ -21,9 +21,21 @@ export default function AddImages() {
   const [uploadMessage, setUploadMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [aboutSettings, setAboutSettings] = useState({
+    aboutImageUrl: "/peimapic.png",
+    aboutYearsOfExcellence: "10+",
+    aboutYearsIconUrl: "",
+    aboutVisionTitle: "Our Vision",
+    aboutVisionDescription: "",
+    aboutMissionTitle: "Our Mission",
+    aboutMissionDescription: "",
+    aboutObjectivesText: "",
+  });
+  const [aboutSaving, setAboutSaving] = useState(false);
 
   useEffect(() => {
     fetchImages();
+    fetchAboutSettings();
   }, []);
 
   const fetchImages = async () => {
@@ -33,6 +45,26 @@ export default function AddImages() {
       setImages(data);
     } catch (error) {
       console.error('Error fetching images:', error);
+    }
+  };
+
+  const fetchAboutSettings = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/school-info`);
+      if (!response.ok) return;
+      const data = await response.json();
+      setAboutSettings({
+        aboutImageUrl: data?.aboutImageUrl || "/peimapic.png",
+        aboutYearsOfExcellence: data?.aboutYearsOfExcellence || "10+",
+        aboutYearsIconUrl: data?.aboutYearsIconUrl || "",
+        aboutVisionTitle: data?.aboutVisionTitle || "Our Vision",
+        aboutVisionDescription: data?.aboutVisionDescription || "",
+        aboutMissionTitle: data?.aboutMissionTitle || "Our Mission",
+        aboutMissionDescription: data?.aboutMissionDescription || "",
+        aboutObjectivesText: Array.isArray(data?.aboutObjectives) ? data.aboutObjectives.join("\n") : "",
+      });
+    } catch (error) {
+      console.error("Error fetching about settings:", error);
     }
   };
 
@@ -90,6 +122,106 @@ export default function AddImages() {
       setFormData(prev => ({ ...prev, imageUrl: '' }));
     } finally {
       setUploading(false);
+    }
+  };
+
+  const handleAboutImageUpload = async (e) => {
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+
+    setUploadMessage('Uploading about image...');
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append('file', selectedFile);
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
+        method: 'POST',
+        body: form,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url) {
+        throw new Error(data?.message || "Upload failed");
+      }
+      setAboutSettings((prev) => ({ ...prev, aboutImageUrl: data.url }));
+      setUploadMessage("About image uploaded successfully.");
+    } catch (error) {
+      console.error("About image upload error:", error);
+      setUploadMessage("About image upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleAboutYearsIconUpload = async (e) => {
+    const selectedFile = e.target.files?.[0];
+    if (!selectedFile) return;
+
+    setUploadMessage('Uploading years icon...');
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append('file', selectedFile);
+      const response = await fetch(`${API_BASE_URL}/api/upload`, {
+        method: 'POST',
+        body: form,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.url) {
+        throw new Error(data?.message || "Upload failed");
+      }
+      setAboutSettings((prev) => ({ ...prev, aboutYearsIconUrl: data.url }));
+      setUploadMessage("Years icon uploaded successfully.");
+    } catch (error) {
+      console.error("Years icon upload error:", error);
+      setUploadMessage("Years icon upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleAboutInputChange = (e) => {
+    const { name, value } = e.target;
+    setAboutSettings((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSaveAboutSettings = async () => {
+    setAboutSaving(true);
+    setMessage("");
+    try {
+      const aboutObjectives = aboutSettings.aboutObjectivesText
+        .split("\n")
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+      const response = await fetch(`${API_BASE_URL}/api/school-info`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          aboutImageUrl: aboutSettings.aboutImageUrl,
+          aboutYearsOfExcellence: aboutSettings.aboutYearsOfExcellence,
+          aboutYearsIconUrl: aboutSettings.aboutYearsIconUrl,
+          aboutVisionTitle: aboutSettings.aboutVisionTitle,
+          aboutVisionDescription: aboutSettings.aboutVisionDescription,
+          aboutMissionTitle: aboutSettings.aboutMissionTitle,
+          aboutMissionDescription: aboutSettings.aboutMissionDescription,
+          aboutObjectives,
+        }),
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.message || "Failed to save about settings");
+      }
+
+      setMessage("About content updated successfully!");
+      window.dispatchEvent(new CustomEvent("schoolInfoUpdated"));
+    } catch (error) {
+      console.error("About settings save error:", error);
+      setMessage("Error updating about content.");
+    } finally {
+      setAboutSaving(false);
     }
   };
 
@@ -199,11 +331,11 @@ export default function AddImages() {
         {/* Header */}
         <header className="bg-white shadow-sm px-6 py-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-800">Images Management</h2>
+            <h2 className="text-2xl font-bold text-gray-800">About Management</h2>
             <div className="flex items-center space-x-4">
               <Button onClick={handleAddNew} className="bg-blue-600 hover:bg-blue-700 text-white border border-blue-700">
                 <Plus className="mr-2 h-4 w-4" />
-                Add Image
+                Add Team Image
               </Button>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
@@ -225,6 +357,105 @@ export default function AddImages() {
               {message}
             </div>
           )}
+
+          <div className="bg-white rounded-lg shadow p-6 mb-6 space-y-5">
+            <h3 className="text-lg font-semibold">About Section Content</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">About Image</label>
+                <Input type="file" accept="image/*" onChange={handleAboutImageUpload} />
+                {aboutSettings.aboutImageUrl && (
+                  <img
+                    src={aboutSettings.aboutImageUrl}
+                    alt="About section"
+                    className="mt-3 w-full max-w-xs h-36 object-cover rounded-md border border-gray-200"
+                  />
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Years of Excellence</label>
+                <Input
+                  type="text"
+                  name="aboutYearsOfExcellence"
+                  value={aboutSettings.aboutYearsOfExcellence}
+                  onChange={handleAboutInputChange}
+                  placeholder="10+"
+                />
+                <label className="block text-sm font-medium text-gray-700 mt-4 mb-2">Years Icon</label>
+                <Input type="file" accept="image/*" onChange={handleAboutYearsIconUpload} />
+                {aboutSettings.aboutYearsIconUrl && (
+                  <img
+                    src={aboutSettings.aboutYearsIconUrl}
+                    alt="Years icon"
+                    className="mt-3 w-14 h-14 object-contain rounded-full border border-gray-200 p-1 bg-white"
+                  />
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Vision Title</label>
+                <Input
+                  type="text"
+                  name="aboutVisionTitle"
+                  value={aboutSettings.aboutVisionTitle}
+                  onChange={handleAboutInputChange}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Mission Title</label>
+                <Input
+                  type="text"
+                  name="aboutMissionTitle"
+                  value={aboutSettings.aboutMissionTitle}
+                  onChange={handleAboutInputChange}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Vision Description</label>
+                <Textarea
+                  name="aboutVisionDescription"
+                  value={aboutSettings.aboutVisionDescription}
+                  onChange={handleAboutInputChange}
+                  className="min-h-[120px]"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Mission Description</label>
+                <Textarea
+                  name="aboutMissionDescription"
+                  value={aboutSettings.aboutMissionDescription}
+                  onChange={handleAboutInputChange}
+                  className="min-h-[120px]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Objectives (one per line)
+              </label>
+              <Textarea
+                name="aboutObjectivesText"
+                value={aboutSettings.aboutObjectivesText}
+                onChange={handleAboutInputChange}
+                className="min-h-[140px]"
+              />
+            </div>
+
+            <Button
+              type="button"
+              onClick={handleSaveAboutSettings}
+              disabled={aboutSaving}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              {aboutSaving ? "Saving..." : "Update About Content"}
+            </Button>
+          </div>
 
           {showForm && (
             <div className="bg-white rounded-lg shadow p-6 mb-6">
@@ -293,7 +524,7 @@ export default function AddImages() {
           {/* Images List */}
           <div className="bg-white rounded-lg shadow">
             <div className="px-6 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold">All Images</h3>
+              <h3 className="text-lg font-semibold">All Team Images</h3>
             </div>
             <div className="divide-y divide-gray-200">
               {images.length === 0 ? (

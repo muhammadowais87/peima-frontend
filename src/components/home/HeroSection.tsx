@@ -95,11 +95,12 @@ export function HeroSection() {
             .filter((s) => Boolean((s as HeroSlide).url))
         : [];
       setHeroSlides(fetchedHeroSlides.length ? fetchedHeroSlides : fallbackHeroSlides);
+      const labels = data?.statLabels || {};
       setStats([
-        { value: `${Number(data.totalSchools ?? 4276).toLocaleString()}`, label: 'Schools Managed' },
-        { value: `${Number(data.students ?? 590820).toLocaleString()}+`, label: 'Students Enrolled' },
-        { value: `${Number(data.teachers ?? 21095).toLocaleString()}+`, label: 'Teachers Trained' },
-        { value: `${Number(data.districts ?? 41).toLocaleString()}`, label: 'Districts Covered' },
+        { value: `${Number(data.totalSchools ?? 4276).toLocaleString()}`, label: labels.schools || 'Schools Managed' },
+        { value: `${Number(data.students ?? 590820).toLocaleString()}+`, label: labels.students || 'Students Enrolled' },
+        { value: `${Number(data.teachers ?? 21095).toLocaleString()}+`, label: labels.teachers || 'Teachers Trained' },
+        { value: `${Number(data.districts ?? 41).toLocaleString()}`, label: labels.districts || 'Districts Covered' },
       ]);
     } catch (err) {
       console.error('Hero stats fetch error:', err);

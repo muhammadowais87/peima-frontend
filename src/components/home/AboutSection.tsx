@@ -1,12 +1,51 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Target, Eye, Award, ArrowRight } from "lucide-react";
+import { API_BASE_URL } from "@/lib/apiBaseUrl";
 
 export function AboutSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [aboutContent, setAboutContent] = useState({
+    aboutImageUrl: "/peimapic.png",
+    aboutYearsOfExcellence: "10+",
+    aboutYearsIconUrl: "",
+    aboutVisionTitle: "Our Vision",
+    aboutVisionDescription:
+      "To become a leading institution for quality public education in Pakistan, setting benchmarks for educational excellence.",
+    aboutMissionTitle: "Our Mission",
+    aboutMissionDescription:
+      "Promoting free quality education through innovative programs, teacher development, and infrastructure enhancement.",
+  });
+
+  useEffect(() => {
+    const fetchAboutContent = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/school-info`);
+        if (!response.ok) return;
+        const data = await response.json();
+        setAboutContent((prev) => ({
+          ...prev,
+          aboutImageUrl: data?.aboutImageUrl || prev.aboutImageUrl,
+          aboutYearsOfExcellence: data?.aboutYearsOfExcellence || prev.aboutYearsOfExcellence,
+          aboutYearsIconUrl: data?.aboutYearsIconUrl || prev.aboutYearsIconUrl,
+          aboutVisionTitle: data?.aboutVisionTitle || prev.aboutVisionTitle,
+          aboutVisionDescription: data?.aboutVisionDescription || prev.aboutVisionDescription,
+          aboutMissionTitle: data?.aboutMissionTitle || prev.aboutMissionTitle,
+          aboutMissionDescription: data?.aboutMissionDescription || prev.aboutMissionDescription,
+        }));
+      } catch (error) {
+        console.error("Error fetching about content:", error);
+      }
+    };
+
+    fetchAboutContent();
+    const onUpdate = () => fetchAboutContent();
+    window.addEventListener("schoolInfoUpdated", onUpdate);
+    return () => window.removeEventListener("schoolInfoUpdated", onUpdate);
+  }, []);
 
   return (
     <section ref={ref} className="!py-12 bg-background relative overflow-hidden">
@@ -21,7 +60,7 @@ export function AboutSection() {
           >
             <div className="relative rounded-2xl overflow-hidden shadow-peima-lg">
               <img
-                src="/peimapic.png"
+                src={aboutContent.aboutImageUrl}
                 alt="PEIMA Office"
                 className="w-full h-[400px] object-cover"
               />
@@ -37,10 +76,18 @@ export function AboutSection() {
             >
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 bg-peima-gold rounded-full flex items-center justify-center shrink-0">
-                  <Award className="h-8 w-8 text-primary" />
+                  {aboutContent.aboutYearsIconUrl ? (
+                    <img
+                      src={aboutContent.aboutYearsIconUrl}
+                      alt="Years of excellence icon"
+                      className="h-10 w-10 object-contain"
+                    />
+                  ) : (
+                    <Award className="h-8 w-8 text-primary" />
+                  )}
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-primary">10+</div>
+                  <div className="text-3xl font-bold text-primary">{aboutContent.aboutYearsOfExcellence}</div>
                   <div className="text-sm text-muted-foreground">Years of Excellence</div>
                 </div>
               </div>
@@ -74,10 +121,9 @@ export function AboutSection() {
                     <Eye className="h-6 w-6 text-primary-foreground" />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-foreground mb-1">Our Vision</h4>
+                    <h4 className="font-bold text-foreground mb-1">{aboutContent.aboutVisionTitle}</h4>
                     <p className="text-sm text-muted-foreground">
-                      To become a leading institution for quality public education in Pakistan,
-                      setting benchmarks for educational excellence.
+                      {aboutContent.aboutVisionDescription}
                     </p>
                   </div>
                   <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -92,10 +138,9 @@ export function AboutSection() {
                     <Target className="h-6 w-6 text-primary" />
                   </div>
                   <div className="flex-1">
-                    <h4 className="font-bold text-foreground mb-1">Our Mission</h4>
+                    <h4 className="font-bold text-foreground mb-1">{aboutContent.aboutMissionTitle}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Promoting free quality education through innovative programs, teacher
-                      development, and infrastructure enhancement.
+                      {aboutContent.aboutMissionDescription}
                     </p>
                   </div>
                   <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">

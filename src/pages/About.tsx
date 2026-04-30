@@ -1,20 +1,8 @@
 import { motion } from "framer-motion";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { Check, Target, Eye, Award, Users, Building, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
-import trainingWorkshop from "@/assets/training-workshop.jpg";
+import { Check, Target, Eye, Award, Users, Building, GraduationCap } from "lucide-react";
 import { useState, useEffect } from "react";
 import { API_BASE_URL } from "@/lib/apiBaseUrl";
-
-const objectives = [
-  "Design, implement and manage reformatory initiatives in the education sector",
-  "Provide financial and technical assistance to public sector schools",
-  "Enhance the quality of education through innovative programs",
-  "Develop professional capacity of teachers and school management",
-  "Introduce technology-enabled learning solutions",
-  "Ensure accountability and transparency in educational management",
-  "Foster public-private partnerships in education",
-  "Monitor and evaluate educational outcomes regularly",
-];
 
 export default function About() {
   const [schoolInfo, setSchoolInfo] = useState({
@@ -25,6 +13,18 @@ export default function About() {
   });
   const [images, setImages] = useState([]);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [aboutContent, setAboutContent] = useState({
+    aboutImageUrl: "/peimapic.png",
+    aboutYearsOfExcellence: "10+",
+    aboutYearsIconUrl: "",
+    aboutVisionTitle: "Our Vision",
+    aboutVisionDescription:
+      "To become a premier institution for quality public education in Pakistan, setting benchmarks for educational excellence, innovation, and inclusive growth.",
+    aboutMissionTitle: "Our Mission",
+    aboutMissionDescription:
+      "To promote free, quality education in public sector schools through financial and technical assistance, implementing reformatory and dynamic initiatives.",
+    aboutObjectives: [] as string[],
+  });
 
   useEffect(() => {
     fetchSchoolInfo();
@@ -42,6 +42,17 @@ export default function About() {
           teachers: data.teachers?.toLocaleString() || "0",
           districts: data.districts?.toLocaleString() || "0"
         });
+        setAboutContent((prev) => ({
+          ...prev,
+          aboutImageUrl: data.aboutImageUrl || prev.aboutImageUrl,
+          aboutYearsOfExcellence: data.aboutYearsOfExcellence || prev.aboutYearsOfExcellence,
+          aboutYearsIconUrl: data.aboutYearsIconUrl || prev.aboutYearsIconUrl,
+          aboutVisionTitle: data.aboutVisionTitle || prev.aboutVisionTitle,
+          aboutVisionDescription: data.aboutVisionDescription || prev.aboutVisionDescription,
+          aboutMissionTitle: data.aboutMissionTitle || prev.aboutMissionTitle,
+          aboutMissionDescription: data.aboutMissionDescription || prev.aboutMissionDescription,
+          aboutObjectives: Array.isArray(data.aboutObjectives) ? data.aboutObjectives : prev.aboutObjectives,
+        }));
       }
     } catch (error) {
       console.error('Error fetching school info:', error);
@@ -160,12 +171,24 @@ export default function About() {
               className="relative"
             >
               <img
-                src="/peimapic.png"
+                src={aboutContent.aboutImageUrl}
                 alt="PEIMA Building"
                 className="rounded-2xl shadow-peima-lg w-full h-[450px] object-cover"
               />
-              <div className="absolute -bottom-6 -left-6 bg-peima-gold p-6 rounded-xl">
-                <Award className="h-12 w-12 text-primary" />
+              <div className="absolute -bottom-6 -left-6 bg-peima-gold px-6 py-4 rounded-xl flex items-center gap-3">
+                {aboutContent.aboutYearsIconUrl ? (
+                  <img
+                    src={aboutContent.aboutYearsIconUrl}
+                    alt="Years of excellence icon"
+                    className="h-10 w-10 object-contain"
+                  />
+                ) : (
+                  <Award className="h-10 w-10 text-primary" />
+                )}
+                <div>
+                  <div className="text-2xl font-bold text-primary">{aboutContent.aboutYearsOfExcellence}</div>
+                  <div className="text-xs font-medium text-primary/80">Years of Excellence</div>
+                </div>
               </div>
             </motion.div>
           </div>
@@ -186,12 +209,9 @@ export default function About() {
               <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center mb-6">
                 <Eye className="h-8 w-8 text-primary-foreground" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-4">Our Vision</h3>
+              <h3 className="text-2xl font-bold text-foreground mb-4">{aboutContent.aboutVisionTitle}</h3>
               <p className="text-muted-foreground leading-relaxed">
-                To become a premier institution for quality public education in Pakistan, 
-                setting benchmarks for educational excellence, innovation, and inclusive growth. 
-                We envision a Punjab where every child, regardless of background, has access to 
-                world-class education that prepares them for the challenges of tomorrow.
+                {aboutContent.aboutVisionDescription}
               </p>
             </motion.div>
 
@@ -205,12 +225,9 @@ export default function About() {
               <div className="w-16 h-16 bg-peima-gold rounded-2xl flex items-center justify-center mb-6">
                 <Target className="h-8 w-8 text-primary" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-4">Our Mission</h3>
+              <h3 className="text-2xl font-bold text-foreground mb-4">{aboutContent.aboutMissionTitle}</h3>
               <p className="text-muted-foreground leading-relaxed">
-                To promote free, quality education in public sector schools through financial 
-                and technical assistance, implementing reformatory and dynamic initiatives. 
-                We are committed to empowering teachers, modernizing infrastructure, and 
-                creating an environment where learning thrives.
+                {aboutContent.aboutMissionDescription}
               </p>
             </motion.div>
           </div>
@@ -237,7 +254,14 @@ export default function About() {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            {objectives.map((objective, index) => (
+            {(aboutContent.aboutObjectives.length
+              ? aboutContent.aboutObjectives
+              : [
+                  "Design, implement and manage reformatory initiatives in the education sector",
+                  "Provide financial and technical assistance to public sector schools",
+                  "Enhance the quality of education through innovative programs",
+                  "Develop professional capacity of teachers and school management",
+                ]).map((objective, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}

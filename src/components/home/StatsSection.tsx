@@ -8,26 +8,22 @@ const defaultStats = [
   {
     value: 4276,
     suffix: "",
-    label: "Schools Under Management",
-    description: "Public sector schools managed across Punjab",
+    label: "Schools Managed",
   },
   {
     value: 590820,
     suffix: "",
     label: "Students Enrolled",
-    description: "Children receiving quality education",
   },
   {
     value: 21095,
     suffix: "",
     label: "Teachers Trained",
-    description: "Professional development programs completed",
   },
   {
     value: 41,
     suffix: "",
     label: "Districts Covered",
-    description: "Comprehensive coverage across Punjab",
   },
 ];
 
@@ -123,31 +119,28 @@ export function StatsSection() {
       const res = await fetch(`${API_BASE_URL}/api/school-info`);
       if (!res.ok) throw new Error('Failed to fetch school info');
       const data = await res.json();
+      const labels = data?.statLabels || {};
 
       setStats([
         {
           value: Number(data.totalSchools ?? defaultStats[0].value),
           suffix: "",
-          label: "Schools Under Management",
-          description: "Public sector schools managed across Punjab",
+          label: labels.schools || "Schools Managed",
         },
         {
           value: Number(data.students ?? defaultStats[1].value),
           suffix: "+",
-          label: "Students Enrolled",
-          description: "Children receiving quality education",
+          label: labels.students || "Students Enrolled",
         },
         {
           value: Number(data.teachers ?? defaultStats[2].value),
           suffix: "+",
-          label: "Teachers Trained",
-          description: "Professional development programs completed",
+          label: labels.teachers || "Teachers Trained",
         },
         {
           value: Number(data.districts ?? defaultStats[3].value),
           suffix: "",
-          label: "Districts Covered",
-          description: "Comprehensive coverage across Punjab",
+          label: labels.districts || "Districts Covered",
         },
       ]);
     } catch (error) {
@@ -281,7 +274,6 @@ export function StatsSection() {
                 )}
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-2">{stat.label}</h3>
-              <p className="text-sm text-muted-foreground">{stat.description}</p>
             </motion.div>
           ))}
         </div>

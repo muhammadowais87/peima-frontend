@@ -28,7 +28,13 @@ export default function SchoolInfo() {
     totalSchools: '',
     students: '',
     teachers: '',
-    districts: ''
+    districts: '',
+    statLabels: {
+      schools: 'Schools Managed',
+      students: 'Students Enrolled',
+      teachers: 'Teachers Trained',
+      districts: 'Districts Covered',
+    },
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -61,7 +67,13 @@ export default function SchoolInfo() {
         totalSchools: data.totalSchools ?? '',
         students: data.students ?? '',
         teachers: data.teachers ?? '',
-        districts: data.districts ?? ''
+        districts: data.districts ?? '',
+        statLabels: {
+          schools: data?.statLabels?.schools || 'Schools Managed',
+          students: data?.statLabels?.students || 'Students Enrolled',
+          teachers: data?.statLabels?.teachers || 'Teachers Trained',
+          districts: data?.statLabels?.districts || 'Districts Covered',
+        },
       });
       setHeroBackgroundImages(Array.isArray(data?.heroBackgroundImages) ? data.heroBackgroundImages : []);
       setLogoUrl(data?.logoUrl || "");
@@ -75,6 +87,17 @@ export default function SchoolInfo() {
     setSchoolData(prev => ({
       ...prev,
       [name]: value === '' ? '' : parseInt(value)
+    }));
+  };
+
+  const handleStatLabelChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setSchoolData((prev) => ({
+      ...prev,
+      statLabels: {
+        ...prev.statLabels,
+        [name]: value,
+      },
     }));
   };
 
@@ -399,6 +422,56 @@ export default function SchoolInfo() {
               />
             </div>
             
+          </div>
+
+          <div>
+            <h4 className="text-lg font-semibold mb-4">Homepage Stats Labels</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Schools Label</label>
+                <Input
+                  type="text"
+                  name="schools"
+                  value={schoolData.statLabels.schools}
+                  onChange={handleStatLabelChange}
+                  className="w-full"
+                  placeholder="Schools Managed"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Students Label</label>
+                <Input
+                  type="text"
+                  name="students"
+                  value={schoolData.statLabels.students}
+                  onChange={handleStatLabelChange}
+                  className="w-full"
+                  placeholder="Students Enrolled"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Teachers Label</label>
+                <Input
+                  type="text"
+                  name="teachers"
+                  value={schoolData.statLabels.teachers}
+                  onChange={handleStatLabelChange}
+                  className="w-full"
+                  placeholder="Teachers Trained"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Districts Label</label>
+                <Input
+                  type="text"
+                  name="districts"
+                  value={schoolData.statLabels.districts}
+                  onChange={handleStatLabelChange}
+                  className="w-full"
+                  placeholder="Districts Covered"
+                />
+              </div>
+            </div>
           </div>
 
           <Button
