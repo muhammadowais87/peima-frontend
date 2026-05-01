@@ -5,7 +5,7 @@ import { Calendar, FileText, Download, Search, Eye, ChevronLeft, ChevronRight, I
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { API_BASE_URL } from "@/lib/apiBaseUrl";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 interface Download {
   _id: string;
@@ -31,9 +31,11 @@ export default function Downloads() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryPage, setCategoryPage] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-  const selectedCategory = searchParams.get("category") || "";
+  const selectedCategory = id ? decodeURIComponent(id) : "";
+  const isCategoryPage = Boolean(selectedCategory);
 
   useEffect(() => {
     fetchDownloads();
@@ -147,19 +149,15 @@ export default function Downloads() {
                 className="pl-12 py-6 border-2 border-secondary focus:border-primary rounded-full"
               />
             </div>
+            {isCategoryPage && (
+              <Button variant="outline" onClick={() => navigate("/downloads")}>
+                Back to page
+              </Button>
+            )}
           </div>
 
-          <div className="mt-6">
+          {!isCategoryPage && <div className="mt-6">
             <div className="flex items-center justify-end gap-2 mb-3">
-              {selectedCategory && (
-                <Button
-                  variant="outline"
-                  onClick={() => setSearchParams({})}
-                  className="mr-auto"
-                >
-                  Show All
-                </Button>
-              )}
               <Button
                 variant="outline"
                 size="icon"
@@ -184,7 +182,7 @@ export default function Downloads() {
               {visibleCategories.map((category) => (
                 <button
                   key={category._id}
-                  onClick={() => setSearchParams({ category: category.title })}
+                  onClick={() => navigate(`/downloads/${encodeURIComponent(category.title)}`)}
                   className={`text-left border rounded-xl overflow-hidden transition-all ${
                     selectedCategory === category.title
                       ? "border-primary ring-2 ring-primary/30"
@@ -204,7 +202,7 @@ export default function Downloads() {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
         </div>
       </section>
 

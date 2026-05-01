@@ -5,6 +5,7 @@ import { Calendar, Filter, Download, ArrowRight, ExternalLink, Search } from "lu
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { API_BASE_URL } from "@/lib/apiBaseUrl";
+import { useNavigate, useParams } from "react-router-dom";
 
 interface Project {
   _id: string;
@@ -24,8 +25,12 @@ const categories = ["All", "Active", "Ongoing", "Expanding"];
 export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [loading, setLoading] = useState(true);
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const selectedCategory = id ? decodeURIComponent(id) : "All";
+  const isCategoryPage = selectedCategory !== "All";
 
   useEffect(() => {
     fetchProjects();
@@ -106,19 +111,24 @@ export default function Projects() {
                 className="pl-12 py-6 border-2 border-secondary focus:border-primary rounded-full"
               />
             </div>
-            <div className="flex flex-wrap gap-2 justify-center">
+            {!isCategoryPage && <div className="flex flex-wrap gap-2 justify-center">
               {categories.map((category) => (
                 <Button
                   key={category}
                   variant={selectedCategory === category ? "default" : "outline"}
                   size="sm"
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => navigate(`/projects/${encodeURIComponent(category)}`)}
                   className={`rounded-full ${selectedCategory === category ? "bg-primary" : ""}`}
                 >
                   {category}
                 </Button>
               ))}
-            </div>
+            </div>}
+            {isCategoryPage && (
+              <Button variant="outline" onClick={() => navigate("/projects")}>
+                Back to page
+              </Button>
+            )}
           </div>
         </div>
       </section>

@@ -70,12 +70,37 @@ export default function Settings() {
     fetchHomeModals();
   }, []);
 
+  const sanitizeLegacyStartupModal = (data: SettingsData) => {
+    const legacyTitle = 'PSSP Spell-XI Result';
+    const legacyDescription = 'Click on the link below to check your results.';
+    const legacyLinks = [
+      'https://peima.pesrp.edu.pk/user/login/appstatus',
+      'https://peima.pesrp.edu.pk/user/returnpayments',
+    ];
+
+    const isLegacy =
+      data.startupModalTitle?.trim() === legacyTitle &&
+      data.startupModalDescription?.trim() === legacyDescription &&
+      legacyLinks.includes(data.startupModalLinkText?.trim()) &&
+      legacyLinks.includes(data.startupModalLinkUrl?.trim());
+
+    if (!isLegacy) return data;
+
+    return {
+      ...data,
+      startupModalTitle: '',
+      startupModalDescription: '',
+      startupModalLinkText: '',
+      startupModalLinkUrl: '',
+    };
+  };
+
   const fetchSettings = async () => {
     try {
       const response = await fetch(`${API_BASE_URL}/api/settings`);
       if (response.ok) {
         const data = await response.json();
-        setSettings(data);
+        setSettings(sanitizeLegacyStartupModal(data));
       }
     } catch (error) {
       console.error('Error fetching settings:', error);

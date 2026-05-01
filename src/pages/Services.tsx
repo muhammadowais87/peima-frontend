@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
 interface Category {
   _id: string;
@@ -43,9 +43,11 @@ export default function Advertisement() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryPage, setCategoryPage] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-  const selectedCategory = searchParams.get("category") || "";
+  const selectedCategory = id ? decodeURIComponent(id) : "";
+  const isCategoryPage = Boolean(selectedCategory);
 
   useEffect(() => {
     fetchCategories();
@@ -176,25 +178,22 @@ export default function Advertisement() {
             <div className="text-sm text-muted-foreground">
               {selectedCategoryLabel}
             </div>
+            {isCategoryPage && (
+              <Button variant="outline" onClick={() => navigate("/services")}>
+                Back to page
+              </Button>
+            )}
           </div>
         </div>
       </section>
 
-      <section className="py-10 bg-background">
+      {!isCategoryPage && <section className="py-10 bg-background">
         <div className="container mx-auto px-4">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
 
               <p className="text-muted-foreground">Click a category block to filter advertisement listings.</p>
             </div>
-            {selectedCategory && (
-              <Button
-                variant="outline"
-                onClick={() => setSearchParams({})}
-              >
-                Show All
-              </Button>
-            )}
           </div>
 
           {categories.length === 0 ? (
@@ -209,7 +208,7 @@ export default function Advertisement() {
                   return (
                     <button
                       key={category._id}
-                      onClick={() => setSearchParams({ category: category._id })}
+                      onClick={() => navigate(`/services/${encodeURIComponent(category._id)}`)}
                       className={`group overflow-hidden rounded-3xl border ${isActive ? 'border-primary bg-primary/10 shadow-lg' : 'border-transparent bg-card shadow-sm'} transition hover:-translate-y-1`}
                     >
                       <div className="relative h-56 overflow-hidden">
@@ -258,7 +257,7 @@ export default function Advertisement() {
             </div>
           )}
         </div>
-      </section>
+      </section>}
 
       <section className="section-padding bg-secondary/30 !pt-6 md:!pt-8">
         <div className="container mx-auto px-4">
