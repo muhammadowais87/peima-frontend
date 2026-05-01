@@ -30,17 +30,37 @@ interface StartupModalContent {
   linkUrl: string;
 }
 
+const LEGACY_STARTUP_MODAL = {
+  title: "PSSP Spell-XI Result",
+  description: "Click on the link below to check your results.",
+  linkText: "https://peima.pesrp.edu.pk/user/login/appstatus",
+  linkUrl: "https://peima.pesrp.edu.pk/user/login/appstatus",
+};
+
+const hasModalContent = (item?: Partial<StartupModalContent> | null) => {
+  if (!item) return false;
+
+  const title = item.title?.trim() || "";
+  const description = item.description?.trim() || "";
+  const linkText = item.linkText?.trim() || "";
+  const linkUrl = item.linkUrl?.trim() || "";
+
+  const isLegacyDefault =
+    title === LEGACY_STARTUP_MODAL.title &&
+    description === LEGACY_STARTUP_MODAL.description &&
+    linkText === LEGACY_STARTUP_MODAL.linkText &&
+    linkUrl === LEGACY_STARTUP_MODAL.linkUrl;
+
+  if (isLegacyDefault) return false;
+
+  return Boolean(title && description && linkText && linkUrl);
+};
+
 function StartupModal() {
   const location = useLocation();
-  const [open, setOpen] = useState(() => !location.pathname.startsWith("/admin"));
-  const [modalContent, setModalContent] = useState<StartupModalContent>({
-    title: "PSSP Spell-XI Result",
-    description: "Click on the link below to check your results.",
-    linkText: "https://peima.pesrp.edu.pk/user/login/appstatus",
-    linkUrl: "https://peima.pesrp.edu.pk/user/login/appstatus",
-  });
+  const [open, setOpen] = useState(false);
+  const [modalContent, setModalContent] = useState<StartupModalContent | null>(null);
   const [activeModals, setActiveModals] = useState<StartupModalContent[]>([]);
-  const [activeModalLoaded, setActiveModalLoaded] = useState(false);
 
   useEffect(() => {
     fetchStartupModal();
@@ -51,9 +71,13 @@ function StartupModal() {
       const response = await fetch(`${API_BASE_URL}/api/home-modals/active`);
       if (response.ok) {
         const data = await response.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setActiveModals(data);
-          setActiveModalLoaded(true);
+        const validModals = Array.isArray(data)
+          ? data.filter((modal) => hasModalContent(modal))
+          : [];
+
+        if (validModals.length > 0) {
+          setActiveModals(validModals);
+          setOpen(!location.pathname.startsWith("/admin"));
           return;
         }
       }
@@ -70,13 +94,16 @@ function StartupModal() {
       if (!response.ok) return;
 
       const data = await response.json();
-      if (!activeModalLoaded) {
-        setModalContent((prev) => ({
-          title: data.startupModalTitle || prev.title,
-          description: data.startupModalDescription || prev.description,
-          linkText: data.startupModalLinkText || prev.linkText,
-          linkUrl: data.startupModalLinkUrl || prev.linkUrl,
-        }));
+      const settingsModal: StartupModalContent = {
+        title: data.startupModalTitle || "",
+        description: data.startupModalDescription || "",
+        linkText: data.startupModalLinkText || "",
+        linkUrl: data.startupModalLinkUrl || "",
+      };
+
+      if (hasModalContent(settingsModal)) {
+        setModalContent(settingsModal);
+        setOpen(!location.pathname.startsWith("/admin"));
       }
     } catch (error) {
       console.error("Error fetching startup modal settings:", error);
@@ -87,7 +114,15 @@ function StartupModal() {
     return null;
   }
 
-  const modalItems = activeModals.length > 0 ? activeModals : [modalContent];
+  const modalItems = activeModals.length > 0
+    ? activeModals
+    : modalContent
+      ? [modalContent]
+      : [];
+
+  if (modalItems.length === 0) {
+    return null;
+  }
 
   return (
     <div className="fixed inset-0 z-[9999] bg-black/70 flex items-start justify-center p-3 md:p-4 pt-8 md:pt-12">

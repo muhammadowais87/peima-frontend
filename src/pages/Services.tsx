@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 interface Category {
   _id: string;
@@ -41,9 +41,11 @@ export default function Advertisement() {
   const [advertisements, setAdvertisements] = useState<Advertisement[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [categoryPage, setCategoryPage] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const selectedCategory = searchParams.get("category") || "";
 
   useEffect(() => {
     fetchCategories();
@@ -109,7 +111,7 @@ export default function Advertisement() {
     const matchesSearch = item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.description?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchesCategory = selectedCategory === "All" ||
+    const matchesCategory = !selectedCategory ||
       item.categoryId === selectedCategory ||
       item.category === selectedCategory;
 
@@ -135,7 +137,7 @@ export default function Advertisement() {
 
   const pageCount = Math.ceil(categories.length / CATEGORIES_PER_PAGE);
   const visibleCategories = categories.slice(categoryPage * CATEGORIES_PER_PAGE, (categoryPage + 1) * CATEGORIES_PER_PAGE);
-  const selectedCategoryLabel = selectedCategory === 'All'
+  const selectedCategoryLabel = !selectedCategory
     ? 'All Advertisements'
     : categories.find((cat) => cat._id === selectedCategory)?.title || 'Selected Category';
 
@@ -185,10 +187,10 @@ export default function Advertisement() {
 
               <p className="text-muted-foreground">Click a category block to filter advertisement listings.</p>
             </div>
-            {selectedCategory !== 'All' && (
+            {selectedCategory && (
               <Button
                 variant="outline"
-                onClick={() => setSelectedCategory('All')}
+                onClick={() => setSearchParams({})}
               >
                 Show All
               </Button>
@@ -207,7 +209,7 @@ export default function Advertisement() {
                   return (
                     <button
                       key={category._id}
-                      onClick={() => setSelectedCategory(category._id)}
+                      onClick={() => setSearchParams({ category: category._id })}
                       className={`group overflow-hidden rounded-3xl border ${isActive ? 'border-primary bg-primary/10 shadow-lg' : 'border-transparent bg-card shadow-sm'} transition hover:-translate-y-1`}
                     >
                       <div className="relative h-56 overflow-hidden">

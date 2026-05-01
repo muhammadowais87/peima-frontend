@@ -24,6 +24,7 @@ import SendEmail from "./SendEmail";
 import FooterSettings from "./FooterSettings";
 import Advertisement from "./Advertisement";
 import RTI from "./RTI";
+import HeaderIcons from "./HeaderIcons";
 import peimaLogo from "../../assets/peima logo.png";
 
 const sidebarItems = [
@@ -40,6 +41,7 @@ const sidebarItems = [
   { name: "Advertisement", icon: FileText, path: "/admin/advertisement" },
   { name: "Contacts", icon: Mail, path: "/admin/contacts" },
   { name: "Legal Pages", icon: PanelBottom, path: "/admin/footer" },
+  { name: "Header Icons", icon: LayoutDashboard, path: "/admin/header-icons" },
   { name: "Send Email", icon: Send, path: "/admin/send-email" },
   { name: "Setting", icon: Settings, path: "/admin/setting" },
 ];
@@ -315,6 +317,7 @@ export default function AdminDashboard() {
             <Route path="/downloads" element={<Downloads />} />
             <Route path="/contacts" element={<Contacts />} />
             <Route path="/footer" element={<FooterSettings />} />
+            <Route path="/header-icons" element={<HeaderIcons />} />
             <Route path="/training" element={<Training />} />
             <Route path="/rti" element={<RTI />} />
             <Route path="/advertisement" element={<Advertisement />} />

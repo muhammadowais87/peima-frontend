@@ -1,11 +1,11 @@
 import { API_BASE_URL } from "@/lib/apiBaseUrl";
 import { useState, useEffect } from "react";
 import {
-  Menu, X, Bell, Search, Folder, LogOut, Save, Trash2, Edit, Plus, MoreVertical, Calendar, Clock, Eye, ArrowRight,
+  Search, Save, Trash2, Edit, Plus, Calendar, Clock, Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
 
 export default function News() {
   const [news, setNews] = useState([]);
@@ -155,33 +155,14 @@ export default function News() {
     setFormData({ title: '', content: '', imageUrl: '', externalUrl: '' });
   };
 
+  const stripHtml = (value) => (value || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
   // Calculate reading time based on content length (average 200 words per minute)
   const calculateReadingTime = (content) => {
     const wordsPerMinute = 200;
     const wordCount = content?.split(/\s+/).length || 0;
     const minutes = Math.ceil(wordCount / wordsPerMinute);
     return minutes < 1 ? 1 : minutes;
-  };
-
-  // Handle card click - increment views and navigate
-  const handleCardClick = async (newsItem) => {
-    try {
-      // Increment views in database
-      await fetch(`${API_BASE_URL}/api/news/${newsItem._id}/views`, {
-        method: 'POST',
-      });
-      
-      // Navigate to external URL if available
-      if (newsItem.externalUrl) {
-        window.open(newsItem.externalUrl, '_blank');
-      }
-    } catch (error) {
-      console.error('Error tracking view:', error);
-      // Still navigate even if view tracking fails
-      if (newsItem.externalUrl) {
-        window.open(newsItem.externalUrl, '_blank');
-      }
-    }
   };
 
   return (
@@ -261,13 +242,9 @@ export default function News() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Content</label>
-                  <Textarea
-                    name="content"
+                  <RichTextEditor
                     value={formData.content}
-                    onChange={handleInputChange}
-                    placeholder="Enter news content"
-                    rows={4}
-                    required
+                    onChange={(html) => setFormData((prev) => ({ ...prev, content: html }))}
                   />
                 </div>
                 <div className="flex space-x-4">
@@ -310,8 +287,7 @@ export default function News() {
                 news.map((newsItem) => (
                   <div 
                     key={newsItem._id} 
-                    className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
-                    onClick={() => handleCardClick(newsItem)}
+                    className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow"
                   >
                     {/* Image */}
                     <div className="relative h-48 overflow-hidden">
@@ -349,7 +325,7 @@ export default function News() {
                       
                       {/* Description */}
                       <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                        {newsItem.content}
+                        {stripHtml(newsItem.content)}
                       </p>
                       
                       {/* Views and Actions */}

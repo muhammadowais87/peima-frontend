@@ -46,10 +46,10 @@ export default function Settings() {
     supportEmail: 'support@peima.punjab.gov.pk',
     workingHours: 'Mon - Fri: 9:00 AM - 5:00 PM',
     mapUrl: 'https://maps.app.goo.gl/YM7AiMaCBXiEWifW6', // Default map URL
-    startupModalTitle: 'PSSP Spell-XI Result',
-    startupModalDescription: 'Click on the link below to check your results.',
-    startupModalLinkText: 'https://peima.pesrp.edu.pk/user/login/appstatus',
-    startupModalLinkUrl: 'https://peima.pesrp.edu.pk/user/login/appstatus'
+    startupModalTitle: '',
+    startupModalDescription: '',
+    startupModalLinkText: '',
+    startupModalLinkUrl: ''
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -404,7 +404,6 @@ export default function Settings() {
                 value={settings.startupModalTitle}
                 onChange={handleInputChange}
                 placeholder="Enter modal title"
-                required
               />
             </div>
             <div>
@@ -415,7 +414,6 @@ export default function Settings() {
                 value={settings.startupModalLinkText}
                 onChange={handleInputChange}
                 placeholder="Enter clickable text"
-                required
               />
             </div>
             <div className="md:col-span-2">
@@ -426,7 +424,6 @@ export default function Settings() {
                 onChange={handleInputChange}
                 placeholder="Enter modal description"
                 className="min-h-[100px]"
-                required
               />
             </div>
             <div className="md:col-span-2">
@@ -437,7 +434,6 @@ export default function Settings() {
                 value={settings.startupModalLinkUrl}
                 onChange={handleInputChange}
                 placeholder="https://example.com"
-                required
               />
             </div>
           </CardContent>

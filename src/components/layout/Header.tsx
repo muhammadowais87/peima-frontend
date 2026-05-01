@@ -22,33 +22,39 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import peimaLogo from "../../assets/peima logo.png";
 
-const navItems = [
-  { name: "Home", path: "/", icon: Home },
-  {
-    name: "Projects",
-    path: "/projects",
-    icon: Briefcase
-  },
-  { name: "Advertisement", path: "/services", icon: Layers },
-  { name: "News", path: "/news", icon: Newspaper },
-  { name: "Downloads", path: "/downloads", icon: Download },
-  { name: "Contact", path: "/contact", icon: Phone },
-  {
-    name: "About",
-    path: "/about",
-    icon: Info
-  },
-  {
-    name: "Quick Links",
-    path: "/training",
-    icon: Link2
-  },
-  {
-    name: "RTI",
-    path: "/rti",
-    icon: FileText
-  },
-];
+const iconComponents = {
+  Home,
+  Briefcase,
+  Layers,
+  Newspaper,
+  Download,
+  Phone,
+  Info,
+  Link2,
+  FileText,
+};
+
+const defaultNavItems = [
+  { itemId: "home", name: "Home", path: "/", icon: "Home", active: true, order: 1 },
+  { itemId: "projects", name: "Projects", path: "/projects", icon: "Briefcase", active: true, order: 2 },
+  { itemId: "advertisement", name: "Advertisement", path: "/services", icon: "Layers", active: true, order: 3 },
+  { itemId: "news", name: "News", path: "/news", icon: "Newspaper", active: true, order: 4 },
+  { itemId: "downloads", name: "Downloads", path: "/downloads", icon: "Download", active: true, order: 5 },
+  { itemId: "contact", name: "Contact", path: "/contact", icon: "Phone", active: true, order: 6 },
+  { itemId: "about", name: "About", path: "/about", icon: "Info", active: true, order: 7 },
+  { itemId: "quick-links", name: "Quick Links", path: "/training", icon: "Link2", active: true, order: 8 },
+  { itemId: "rti", name: "RTI", path: "/rti", icon: "FileText", active: true, order: 9 },
+] as const;
+
+type HeaderNavItem = {
+  _id?: string;
+  itemId: string;
+  name: string;
+  path: string;
+  icon: keyof typeof iconComponents;
+  active?: boolean;
+  order?: number;
+};
 
 type QuickLink = {
   _id?: string;
@@ -69,6 +75,7 @@ export function Header() {
   const [logoUrl, setLogoUrl] = useState<string>(peimaLogo);
   const [quickLinks, setQuickLinks] = useState<QuickLink[]>([]);
   const [quickLinksOpen, setQuickLinksOpen] = useState(false);
+  const [navItems, setNavItems] = useState<HeaderNavItem[]>([...defaultNavItems]);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -78,6 +85,27 @@ export function Header() {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const fetchHeaderNavItems = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/header-nav`);
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) return;
+        const normalized = data
+          .filter((item) => iconComponents[item.icon as keyof typeof iconComponents])
+          .sort((a, b) => (a.order || 0) - (b.order || 0));
+        if (normalized.length > 0) {
+          setNavItems(normalized);
+        }
+      } catch (error) {
+        console.error("Error fetching header items:", error);
+      }
+    };
+
+    fetchHeaderNavItems();
   }, []);
 
   useEffect(() => {
@@ -223,10 +251,11 @@ export function Header() {
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1 ml-4">
-              {navItems.map((item) => (
-                item.name === "Quick Links" ? (
+              {navItems.filter((item) => item.active !== false).map((item) => {
+                const Icon = iconComponents[item.icon] || Home;
+                return item.itemId === "quick-links" ? (
                   <div
-                    key={item.name}
+                    key={item.itemId}
                     className="relative group"
                     onMouseEnter={() => setQuickLinksOpen(true)}
                     onMouseLeave={() => setQuickLinksOpen(false)}
@@ -238,7 +267,7 @@ export function Header() {
                         : "text-foreground"
                         }`}
                     >
-                      <item.icon className="h-6 w-6" strokeWidth={1.5} />
+                      <Icon className="h-6 w-6" strokeWidth={1.5} />
                       <span className="text-base font-semibold flex items-center gap-1">
                         {item.name}
                         <ChevronDown className={`h-4 w-4 transition-transform ${quickLinksOpen ? "rotate-180" : "rotate-0"}`} />
@@ -292,7 +321,7 @@ export function Header() {
                     </AnimatePresence>
                   </div>
                 ) : (
-                  <div key={item.name} className="relative group">
+                  <div key={item.itemId} className="relative group">
                     <Link
                       to={item.path}
                       className={`flex flex-col items-center gap-1 px-2 py-2 text-sm font-medium rounded-lg transition-all duration-300 group-hover:text-peima-gold ${location.pathname === item.path
@@ -300,12 +329,12 @@ export function Header() {
                         : "text-foreground"
                         }`}
                     >
-                      <item.icon className="h-6 w-6" strokeWidth={1.5} />
+                      <Icon className="h-6 w-6" strokeWidth={1.5} />
                       <span className="text-base font-semibold">{item.name}</span>
                     </Link>
                   </div>
-                )
-              ))}
+                );
+              })}
             </nav>
 
             {/* Right Actions */}
@@ -420,19 +449,22 @@ export function Header() {
               className="lg:hidden bg-card border-t border-border overflow-hidden"
             >
               <nav className="container mx-auto px-4 py-4 space-y-2">
-                {navItems.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.path}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${location.pathname === item.path
-                    ? "bg-secondary text-primary"
-                    : "text-foreground hover:bg-secondary/50"
-                    }`}
-                >
-                  <item.icon className="h-5 w-5" />
-                  {item.name}
-                </Link>
-              ))}
+                {navItems.filter((item) => item.active !== false).map((item) => {
+                  const Icon = iconComponents[item.icon] || Home;
+                  return (
+                    <Link
+                      key={item.itemId}
+                      to={item.path}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition-colors ${location.pathname === item.path
+                        ? "bg-secondary text-primary"
+                        : "text-foreground hover:bg-secondary/50"
+                        }`}
+                    >
+                      <Icon className="h-5 w-5" />
+                      {item.name}
+                    </Link>
+                  );
+                })}
                 <a href="https://peima-sis.punjab.gov.pk/login" target="_blank" rel="noopener noreferrer" className="w-full">
                   <Button className="w-full mt-4 bg-gradient-to-r from-peima-gold to-peima-gold-dark text-primary font-semibold">
                     PEIMA SIS

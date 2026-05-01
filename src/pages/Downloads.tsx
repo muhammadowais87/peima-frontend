@@ -5,6 +5,7 @@ import { Calendar, FileText, Download, Search, Eye, ChevronLeft, ChevronRight, I
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { API_BASE_URL } from "@/lib/apiBaseUrl";
+import { useSearchParams } from "react-router-dom";
 
 interface Download {
   _id: string;
@@ -28,9 +29,11 @@ export default function Downloads() {
   const [downloads, setDownloads] = useState<Download[]>([]);
   const [categories, setCategories] = useState<DownloadCategory[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [categoryPage, setCategoryPage] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const selectedCategory = searchParams.get("category") || "";
 
   useEffect(() => {
     fetchDownloads();
@@ -96,14 +99,13 @@ export default function Downloads() {
   const filteredDownloads = downloads.filter((item) => {
     const matchesSearch = item.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.description?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "All" || item.category === selectedCategory;
+    const matchesCategory = !selectedCategory || item.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const categoryList = [{ _id: 'all', title: 'All' }, ...categories];
   const categoriesPerPage = 3;
-  const totalCategoryPages = Math.max(1, Math.ceil(categoryList.length / categoriesPerPage));
-  const visibleCategories = categoryList.slice(categoryPage * categoriesPerPage, (categoryPage + 1) * categoriesPerPage);
+  const totalCategoryPages = Math.max(1, Math.ceil(categories.length / categoriesPerPage));
+  const visibleCategories = categories.slice(categoryPage * categoriesPerPage, (categoryPage + 1) * categoriesPerPage);
 
   useEffect(() => {
     if (categoryPage > totalCategoryPages - 1) {
@@ -149,6 +151,15 @@ export default function Downloads() {
 
           <div className="mt-6">
             <div className="flex items-center justify-end gap-2 mb-3">
+              {selectedCategory && (
+                <Button
+                  variant="outline"
+                  onClick={() => setSearchParams({})}
+                  className="mr-auto"
+                >
+                  Show All
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="icon"
@@ -173,7 +184,7 @@ export default function Downloads() {
               {visibleCategories.map((category) => (
                 <button
                   key={category._id}
-                  onClick={() => setSelectedCategory(category.title)}
+                  onClick={() => setSearchParams({ category: category.title })}
                   className={`text-left border rounded-xl overflow-hidden transition-all ${
                     selectedCategory === category.title
                       ? "border-primary ring-2 ring-primary/30"
