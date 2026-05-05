@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import Index from "./pages/Index";
 import About from "./pages/About";
 import Projects from "./pages/Projects";
+import ProjectDetails from "./pages/ProjectDetails";
 import Services from "./pages/Services";
 import News from "./pages/News";
 import Downloads from "./pages/Downloads";
@@ -182,7 +183,8 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/about" element={<About />} />
            <Route path="/projects" element={<Projects />} />
-          <Route path="/projects/:id" element={<Projects />} /> 
+          <Route path="/projects/category/:id" element={<Projects />} />
+          <Route path="/projects/:id" element={<ProjectDetails />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/:id" element={<Services />} />
           <Route path="/training" element={<Training />} />

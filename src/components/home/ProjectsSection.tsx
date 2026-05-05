@@ -84,7 +84,7 @@ export function ProjectsSection() {
               transition={{ duration: 0.6, delay: index * 0.15 }}
               className="group"
             >
-              <Link to={`/projects/${project.id}`}>
+              <Link to="/projects">
                 <div className="bg-card rounded-2xl overflow-hidden shadow-peima-sm hover:shadow-peima-lg transition-all duration-500 h-full">
                   {/* Image */}
                   <div className="relative overflow-hidden h-48">

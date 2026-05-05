@@ -1,15 +1,11 @@
 /**
  * Backend origin without trailing slash.
- * Production: set VITE_API_URL on Netlify (e.g. https://peima-backend-production.up.railway.app).
- * VITE_API_BASE_URL is still read for older local .env files.
+ * Configure via VITE_API_BASE_URL.
  */
 function normalizeApiOrigin(url: string): string {
   return url.trim().replace(/\/+$/, "");
 }
 
-const raw =
-  import.meta.env.VITE_API_URL ||
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? "http://localhost:5000" : "https://peima-backend-production.up.railway.app");
+const raw = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 export const API_BASE_URL = normalizeApiOrigin(String(raw));

@@ -117,7 +117,7 @@ export default function Projects() {
                   key={category}
                   variant={selectedCategory === category ? "default" : "outline"}
                   size="sm"
-                  onClick={() => navigate(`/projects/${encodeURIComponent(category)}`)}
+                  onClick={() => navigate(`/projects/category/${encodeURIComponent(category)}`)}
                   className={`rounded-full ${selectedCategory === category ? "bg-primary" : ""}`}
                 >
                   {category}
@@ -151,7 +151,7 @@ export default function Projects() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.6, delay: index * 0.1 }}
                     className="bg-card rounded-2xl overflow-hidden shadow-peima-sm hover:shadow-peima-lg transition-all duration-500 group cursor-pointer"
-                    onClick={() => project.linkUrl && window.open(project.linkUrl, '_blank')}
+                    onClick={() => navigate(`/projects/${project._id}`)}
                   >
                     <div className="relative h-48 overflow-hidden">
                       {project.imageUrl ? (
@@ -211,7 +211,7 @@ export default function Projects() {
                             className="text-primary hover:bg-primary/10"
                             onClick={(e) => {
                               e.stopPropagation();
-                              project.linkUrl && window.open(project.linkUrl, '_blank');
+                              navigate(`/projects/${project._id}`);
                             }}
                           >
                             Details <ArrowRight className="ml-1 h-4 w-4" />

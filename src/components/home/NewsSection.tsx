@@ -14,6 +14,9 @@ export function NewsSection() {
   const [news, setNews] = useState([]);
   const [advertisements, setAdvertisements] = useState([]);
 
+  const stripHtml = (value: string) =>
+    value?.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || "";
+
   useEffect(() => {
     fetchNews();
     fetchAdvertisements();
@@ -82,9 +85,11 @@ export function NewsSection() {
                 <div className="p-6 md:w-2/3 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-4 mb-3">
-                      <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full">
-                        {item.category}
-                      </span>
+                      {item.category ? (
+                        <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-medium rounded-full">
+                          {item.category}
+                        </span>
+                      ) : null}
                       <div className="flex items-center text-muted-foreground text-sm">
                         <Calendar className="h-4 w-4 mr-1" />
                         {new Date(item.createdAt || item.date).toLocaleDateString()}
@@ -94,7 +99,7 @@ export function NewsSection() {
                       {item.title}
                     </h3>
                     <p className="text-muted-foreground text-sm line-clamp-2">
-                      {item.excerpt}
+                      {item.excerpt || stripHtml(item.content || item.description || "")}
                     </p>
                   </div>
                   <div className="flex items-center justify-between mt-4">
